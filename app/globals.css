@@ -1,0 +1,641 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   centrinOS — 100% UNIFIED MONOSPACE BRUTALIST DESIGN SYSTEM
+   Single font family for ALL elements without exception.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+
+  /* THEME: RAW MONOCHROME (DEFAULT) */
+  --os-bg: #050505;
+  --os-surface: #0e0e0e;
+  --os-surface-2: #161616;
+  --os-surface-3: #222222;
+
+  --os-border: #333333;
+  --os-border-strong: #666666;
+  --os-border-ink: #ffffff;
+  --os-accent: #ffffff;
+  --os-accent-fg: #000000;
+
+  --os-text: #f4f4f4;
+  --os-body: #d6d6d6;
+  --os-muted: #9a9a9a;
+  --os-faint: #6f6f6f;
+
+  --os-shadow: 4px 4px 0px #ffffff;
+  --os-shadow-sm: 2px 2px 0px #ffffff;
+  --os-shadow-black: 4px 4px 0px #000000;
+
+  /* Type System */
+  --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, Consolas, monospace;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+}
+
+/* THEME: CYBER MATRIX */
+[data-theme="matrix"] {
+  --os-bg: #030804;
+  --os-surface: #071409;
+  --os-surface-2: #0e2412;
+  --os-surface-3: #16361a;
+
+  --os-border: #1a4d23;
+  --os-border-strong: #00ff66;
+  --os-border-ink: #00ff66;
+  --os-accent: #00ff66;
+  --os-accent-fg: #000000;
+
+  --os-text: #00ff66;
+  --os-body: #a8f5c0;
+  --os-muted: #4e9e66;
+  --os-faint: #255734;
+
+  --os-shadow: 4px 4px 0px #00ff66;
+  --os-shadow-sm: 2px 2px 0px #00ff66;
+}
+
+/* THEME: AMBER CRT 1984 */
+[data-theme="amber"] {
+  --os-bg: #0a0702;
+  --os-surface: #140e04;
+  --os-surface-2: #241707;
+  --os-surface-3: #38240b;
+
+  --os-border: #4d330f;
+  --os-border-strong: #ffb000;
+  --os-border-ink: #ffb000;
+  --os-accent: #ffb000;
+  --os-accent-fg: #000000;
+
+  --os-text: #ffb000;
+  --os-body: #ffd988;
+  --os-muted: #aa7a1a;
+  --os-faint: #66460a;
+
+  --os-shadow: 4px 4px 0px #ffb000;
+  --os-shadow-sm: 2px 2px 0px #ffb000;
+}
+
+/* THEME: NEO ACID */
+[data-theme="acid"] {
+  --os-bg: #080905;
+  --os-surface: #111409;
+  --os-surface-2: #1e240e;
+  --os-surface-3: #2d3814;
+
+  --os-border: #42521a;
+  --os-border-strong: #e2f80d;
+  --os-border-ink: #e2f80d;
+  --os-accent: #e2f80d;
+  --os-accent-fg: #000000;
+
+  --os-text: #f4ff61;
+  --os-body: #e0ebb5;
+  --os-muted: #95a34a;
+  --os-faint: #545e22;
+
+  --os-shadow: 4px 4px 0px #e2f80d;
+  --os-shadow-sm: 2px 2px 0px #e2f80d;
+}
+
+/* THEME: COBALT SYS */
+[data-theme="cobalt"] {
+  --os-bg: #030814;
+  --os-surface: #071228;
+  --os-surface-2: #0e2247;
+  --os-surface-3: #153369;
+
+  --os-border: #1a4175;
+  --os-border-strong: #00d2ff;
+  --os-border-ink: #00d2ff;
+  --os-accent: #00d2ff;
+  --os-accent-fg: #000000;
+
+  --os-text: #00d2ff;
+  --os-body: #a8e8ff;
+  --os-muted: #4e8fae;
+  --os-faint: #254d68;
+
+  --os-shadow: 4px 4px 0px #00d2ff;
+  --os-shadow-sm: 2px 2px 0px #00d2ff;
+}
+
+/* STRICT 100% MONOSPACE ENFORCEMENT ON ALL ELEMENTS */
+*,
+*::before,
+*::after,
+html,
+body,
+button,
+input,
+textarea,
+select,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
+div,
+pre,
+code,
+kbd,
+table,
+th,
+td,
+nav,
+header,
+main,
+aside,
+section,
+article {
+  font-family: var(--font-mono) !important;
+  box-sizing: border-box;
+}
+
+/* DISPLAY / HEADER TYPE — Instrument Serif.
+   Exempts elements explicitly marked .font-display from the strict
+   monospace enforcement above (higher specificity beats the `*` rule). */
+.font-display {
+  font-family: var(--font-display) !important;
+}
+
+/* SUBHEADER TYPE — Instrument Sans.
+   Same exemption so `font-sans` elements render in sans instead of mono. */
+.font-sans {
+  font-family: var(--font-sans) !important;
+}
+
+/* Size compensation — Instrument Serif has a smaller x-height than
+   DM Mono / Instrument Sans, so nudge common serif heading sizes up
+   so they read balanced next to the mono body text. */
+.font-display.text-xs {
+  font-size: 0.875rem;
+}
+.font-display.text-sm {
+  font-size: 1.05rem;
+}
+.font-display.text-base {
+  font-size: 1.25rem;
+}
+.font-display.text-xl {
+  font-size: 1.5rem;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--os-bg);
+  color: var(--os-text);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overscroll-behavior: none;
+}
+
+/* ------------------------------------------------------------------
+   CONSISTENT BRUTALIST UI TOKENS
+   ------------------------------------------------------------------ */
+
+/* Base Panel */
+.os-panel {
+  border: 2px solid var(--os-border-strong);
+  background: var(--os-surface);
+  box-shadow: var(--os-shadow-sm);
+  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.os-panel:hover {
+  border-color: var(--os-border-ink);
+}
+
+.os-panel-dim {
+  border: 1px solid var(--os-border);
+  background: var(--os-surface-2);
+}
+
+.os-panel-strong {
+  border: 2px solid var(--os-border-ink);
+  background: var(--os-surface-3);
+  box-shadow: var(--os-shadow);
+}
+
+/* Labels and Stamps */
+.os-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--os-muted);
+  display: block;
+}
+
+.os-badge-stamp {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2.5px 7px;
+  border: 1px solid var(--os-border-strong);
+  background: var(--os-surface-2);
+  color: var(--os-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: uppercase;
+}
+
+/* Titles - All Monospace With Consistent Geometry */
+.os-title {
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.02em;
+  color: var(--os-text);
+  font-size: 1.4rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.os-title-lg {
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.02em;
+  color: var(--os-text);
+  font-size: 1.75rem;
+  line-height: 1.18;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.os-title-xl {
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.02em;
+  color: var(--os-text);
+  font-size: 2.4rem;
+  line-height: 1.12;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.os-hero {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.01em;
+  color: var(--os-text);
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  line-height: 1.04;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+/* Body */
+.os-body {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--os-body);
+  text-wrap: pretty;
+}
+
+.os-body-lg {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--os-body);
+  text-wrap: pretty;
+}
+
+.os-body-sm {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--os-body);
+}
+
+.os-lead {
+  font-family: var(--font-sans) !important;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--os-text);
+  font-weight: 600;
+}
+
+.os-meta {
+  font-size: 12.5px;
+  color: var(--os-muted);
+}
+
+.os-meta-faint {
+  font-size: 11px;
+  color: var(--os-faint);
+}
+
+/* Chips & Tags */
+.os-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--os-text);
+  border: 1px solid var(--os-border-strong);
+  background: var(--os-surface-2);
+  padding: 4px 9px;
+  line-height: 1.2;
+  transition: border-color 0.1s ease, background-color 0.1s ease;
+  text-transform: uppercase;
+}
+
+.os-chip:hover {
+  border-color: var(--os-border-ink);
+  background: var(--os-surface-3);
+}
+
+.os-chip-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid var(--os-border-ink);
+  background: var(--os-accent);
+  color: var(--os-accent-fg);
+  padding: 4px 9px;
+  line-height: 1.2;
+  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.7);
+  text-transform: uppercase;
+}
+
+/* Buttons */
+.os-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 2px solid var(--os-border-ink);
+  background: var(--os-accent);
+  color: var(--os-accent-fg);
+  padding: 9px 16px;
+  cursor: pointer;
+  line-height: 1.2;
+  box-shadow: var(--os-shadow-sm);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.os-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--os-shadow);
+}
+
+.os-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px transparent;
+}
+
+.os-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--os-border-strong);
+  background: var(--os-surface);
+  color: var(--os-text);
+  padding: 8px 14px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: border-color 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.os-btn-ghost:hover {
+  border-color: var(--os-border-ink);
+  background: var(--os-surface-3);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow-sm);
+}
+
+.os-btn-ghost:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.os-rule {
+  border: none;
+  border-top: 1px solid var(--os-border);
+  margin: 0;
+}
+
+.os-stat {
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--os-text);
+  letter-spacing: 0.02em;
+}
+
+.os-stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--os-muted);
+}
+
+.os-input {
+  background: transparent;
+  color: var(--os-text);
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+/* Force Sharp Corners */
+button,
+input,
+textarea,
+select,
+nav,
+header,
+main,
+aside,
+section,
+article,
+div,
+span,
+.os-panel,
+.os-panel-dim,
+.os-panel-strong,
+.os-chip,
+.os-chip-on,
+.os-btn,
+.os-btn-ghost {
+  border-radius: 0 !important;
+}
+
+::selection {
+  background: var(--os-accent);
+  color: var(--os-accent-fg);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--os-bg);
+  border-left: 1px solid var(--os-border);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--os-border-strong);
+  border: 1px solid var(--os-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--os-border-ink);
+}
+
+/* Wallpapers */
+.wallpaper-grid {
+  background-color: var(--os-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.wallpaper-dots {
+  background-color: var(--os-bg);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+.wallpaper-solid {
+  background-color: var(--os-bg);
+}
+
+.window-active {
+  border-color: var(--os-border-ink) !important;
+  box-shadow: var(--os-shadow) !important;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.terminal-cursor {
+  animation: blink 0.9s step-end infinite;
+}
+
+/* Equalizer mini animation */
+@keyframes eq1 {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+@keyframes eq2 {
+  0%, 100% { height: 10px; }
+  50% { height: 4px; }
+}
+@keyframes eq3 {
+  0%, 100% { height: 6px; }
+  50% { height: 14px; }
+}
+
+.eq-bar-1 { animation: eq1 0.6s ease-in-out infinite; }
+.eq-bar-2 { animation: eq2 0.45s ease-in-out infinite; }
+.eq-bar-3 { animation: eq3 0.75s ease-in-out infinite; }
+
+/* Hide scrollbars utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   ACCESSIBILITY — VISIBLE FOCUS & TOUCH
+   Theme-aware focus indicator for all keyboard-interactive elements.
+   ------------------------------------------------------------------ */
+.touchable,
+button,
+a,
+input,
+textarea,
+select,
+[role="button"],
+[role="menuitem"],
+[role="option"] {
+  touch-action: manipulation;
+}
+
+/* Reliable keyboard focus ring across every theme (incl. ink/accent).
+   Tailwind's `outline-none` is overridden here so focus is never lost. */
+:focus-visible {
+  outline: 2px solid var(--os-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Skip-link: keep it built-in styling but outset so keyboard users can
+   jump straight past the chrome. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 999999;
+  padding: 8px 14px;
+  background: var(--os-accent);
+  color: var(--os-accent-fg);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  border: 2px solid var(--os-border-ink);
+  transform: translateY(-200%);
+  transition: transform 0.12s ease;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Hide Next.js dev overlay */
+nextjs-portal,
+[data-nextjs-dev-indicator],
+[data-nextjs-toast],
+[data-nextjs-dialog-overlay],
+#__next-build-watcher,
+div[data-nextjs-portal] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
