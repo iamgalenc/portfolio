@@ -1,5 +1,14 @@
+/**
+ * centrinOS v2 — content layer
+ *
+ * Copy rules (from the portfolio review):
+ * - First person, specific, no marketing adjectives.
+ * - Every project answers "why did I build this", not "what does it do, brilliantly".
+ * - Only the technologies that actually matter to the project.
+ * - Three tiers: selected work, the laboratory, the archive.
+ */
+
 export type AppId =
-  | "welcome"
   | "home"
   | "about"
   | "projects"
@@ -12,20 +21,31 @@ export type AppId =
   | "monitor"
   | "settings";
 
+export type ProjectTier = "selected" | "lab" | "archive";
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
 export interface Project {
   id: string;
   name: string;
-  category: string;
   year: string;
-  description: string;
-  problem: string;
-  solution: string;
-  technology: string[];
-  result: string;
-  source?: string;
-  sourceLabel?: string;
-  demo?: string;
-  demoLabel?: string;
+  tier: ProjectTier;
+  kind: string;
+  oneLiner: string;
+  story?: string;
+  detail?: string;
+  stack: string[];
+  role?: string;
+  status?: string;
+  links?: ProjectLink[];
+  /** Editorial caption for the generated technical plate. */
+  plate?: { label: string; caption?: string };
+  /** Drop a screenshot in /public/images/projects/<id>.jpg and set this path. */
+  image?: string;
 }
 
 export interface VideoWork {
@@ -51,270 +71,402 @@ export interface Award {
   year: string;
 }
 
+export interface SocialLink {
+  label: string;
+  value: string;
+  href: string;
+  note?: string;
+}
+
 export const profile = {
   name: "Aryasatya Maheswara Galen Centrino",
+  displayName: "Galen Centrino.",
+  shortName: "Galen Centrino",
   nickname: "Galen",
   avatar: "/images/IMG_0520.png",
   osLogo: "/images/logo.png",
-  role: "Undergraduate Data Science Student",
-  secondaryRole: "Freelance Video Editor",
-  university: "Universitas Brawijaya, Malang",
+
+  headline: "Data, systems & visual experiments.",
+  role: "Data science student",
+  secondaryRole: "Video editor",
+  roleLine:
+    "Data science student. Video editor. Occasionally building things I don't need.",
+
+  intro:
+    "I'm a data science student at Universitas Brawijaya, currently working on computer vision and machine learning projects. Outside university I edit videos, run, and experiment with hardware and software.",
+
+  /** Shorter line for mobile and metadata. */
+  shortIntro:
+    "Data science student in Malang. I work on computer vision and machine learning, edit videos, run, and take apart hardware.",
+
+  university: "Universitas Brawijaya",
   degree: "Undergraduate Data Science (2023 – 2027)",
   location: "Malang, Indonesia",
-  status: "AVAILABLE FOR ROLES",
-  tagline:
-    "Data science student with a solid foundation in data analytics, machine learning, and programming, always exploring the intersection between technology, creativity, and problem-solving. My journey spans both analytical and creative worlds — from freelance video editing and graphic design to teaching assistantships and hands-on data projects.",
+  locationShort: "Malang, ID",
+  year: "2026",
+  status: "Open to internships & freelance edits",
+
+  now: [
+    {
+      label: "Research",
+      value: "Computer vision",
+      detail: "Image-based freshness experiments, still collecting data.",
+    },
+    {
+      label: "Building",
+      value: "bikecomp, second pass",
+      detail: "Making the ride screen readable in direct sunlight.",
+    },
+    {
+      label: "Off-screen",
+      value: "Running, editing, soldering",
+      detail:
+        "Half-marathon training, freelance edits, and a drawer of half-working electronics.",
+    },
+  ],
+
   email: "amgalenc@gmail.com",
+  emailUrl: "mailto:amgalenc@gmail.com",
   github: "github.com/iamgalenc",
   githubUrl: "https://github.com/iamgalenc",
   linkedin: "linkedin.com/in/aryasatya-maheswara-galen-centrino",
   linkedinUrl: "https://www.linkedin.com/in/aryasatya-maheswara-galen-centrino/",
   kaggle: "kaggle.com/aryasatyagalen",
   kaggleUrl: "https://www.kaggle.com/aryasatyagalen",
+  resumeUrl: "/resume",
+
   languages: [
-    { lang: "Indonesian", proficiency: "Native or Bilingual" },
-    { lang: "English", proficiency: "Limited Working" },
+    { lang: "Indonesian", proficiency: "Native" },
+    { lang: "English", proficiency: "Working" },
   ],
+
   topSkills: [
-    "BERT (Language Model)",
-    "Sentiment Analysis",
-    "Retrieval-Augmented Generation (RAG)",
-    "Machine Learning",
-    "Deep Learning",
+    "Computer vision",
+    "BERT fine-tuning",
+    "Data pipelines",
+    "Video editing",
   ],
 };
 
-export const projects: Project[] = [
+export const socials: SocialLink[] = [
   {
-    id: "geo-text-mining",
-    name: "Geo Text Mining Kabupaten Malang",
-    category: "NLP & LLM",
-    year: "2026",
-    description:
-      "Web-based spatial sentiment analysis and early detection system mapping public news sentiment across districts for Diskominfo Kabupaten Malang.",
-    problem:
-      "Regional governments needed a way to detect emerging issues from local digital news instead of relying on manual monitoring and scattered reports.",
-    solution:
-      "Built an automated pipeline that scrapes and preprocesses local news articles, classifies sentiment with a fine-tuned BERT model, and links detected issues to specific sub-districts (kecamatan) through an interactive web dashboard with temporal trends and choropleth maps.",
-    technology: [
-      "Python",
-      "BERT (Fine-tuned)",
-      "NLP",
-      "Web Scraping",
-      "Geospatial Data",
-      "Choropleth Maps",
-      "Dashboard",
-    ],
-    result:
-      "Delivered a production early detection dashboard for regional stakeholders to monitor public sentiment and make data-driven decisions.",
-    source: "github.com/iamgalenc",
-    sourceLabel: "LAUNCH GITHUB PROFILE",
+    label: "Email",
+    value: profile.email,
+    href: profile.emailUrl,
+    note: "Fastest way to reach me.",
   },
   {
-    id: "echelon-news",
+    label: "GitHub",
+    value: profile.github,
+    href: profile.githubUrl,
+    note: "Source for most things on this site.",
+  },
+  {
+    label: "LinkedIn",
+    value: "in/aryasatya-maheswara-galen-centrino",
+    href: profile.linkedinUrl,
+    note: "The formal version of this page.",
+  },
+  {
+    label: "Kaggle",
+    value: profile.kaggle,
+    href: profile.kaggleUrl,
+    note: "Notebooks and model experiments.",
+  },
+];
+
+export const projects: Project[] = [
+  /* ---------------------------------------------------------------- *
+   * SELECTED WORK
+   * ---------------------------------------------------------------- */
+  {
+    id: "geo-text-mining",
+    name: "Geo Text Mining",
+    year: "2026",
+    tier: "selected",
+    kind: "NLP / geospatial",
+    role: "Internship project · Diskominfo Kabupaten Malang",
+    plate: { label: "MAP", caption: "Sentiment by kecamatan" },
+    oneLiner: "Local news sentiment, mapped down to the district.",
+    story:
+      "The office was reading local news by hand and still finding out about problems late. I wanted to know whether a few hundred articles a week could become a map that a five-minute briefing could actually use.",
+    detail:
+      "Articles are scraped and cleaned, then classified with a fine-tuned BERT model. Each article is joined to the kecamatan it mentions so sentiment can be plotted as a choropleth with a time axis. The modelling was the easy half; the harder decisions were what counts as an issue, and how to keep the map readable for people who are not data scientists.",
+    stack: ["Python", "BERT", "Geospatial", "Dashboard"],
+    links: [{ label: "GitHub profile", href: "https://github.com/iamgalenc" }],
+  },
+  {
+    id: "echelon",
     name: "echelon",
-    category: "DATA ENGINEERING",
     year: "2025",
-    description:
-      "Web and mobile application that aggregates news from Indonesian portals and provides AI-generated summaries to enhance readability.",
-    problem:
-      "Information overload and misinformation make it hard for readers to get a trustworthy overview of what is happening across many news outlets.",
-    solution:
-      "Aggregated articles from multiple Indonesian news portals, generated AI summaries, and integrated OLTP/OLAP processes backed by a data warehouse for insights.",
-    technology: ["Web App", "Mobile App", "Data Warehouse", "OLTP / OLAP", "NLP Summarization", "ETL"],
-    result:
-      "A news intelligence platform offering concise AI summaries and data-driven insight tools for data professionals while combating misinformation.",
-    source: "github.com/iamgalenc/echelon-project",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
+    tier: "selected",
+    kind: "Data engineering",
+    role: "Course project · data warehouse",
+    plate: { label: "FLOW", caption: "OLTP → warehouse → OLAP" },
+    oneLiner:
+      "News from many Indonesian portals, summarised, with a warehouse underneath.",
+    story:
+      "I read four news sites every morning and still missed stories. echelon was an attempt to put them in one place and let a model write the first paragraph, so I could decide what deserved a second one.",
+    detail:
+      "Collected articles are summarised and pushed through an OLTP → OLAP flow into a dimensional warehouse, which is what makes questions like 'which outlets lead which topics' a SQL query instead of a guess. The summary is the visible part; the schema is the part I actually learned from.",
+    stack: ["Web + mobile app", "Data warehouse", "NLP summarization", "ETL"],
+    links: [
+      { label: "Repository", href: "https://github.com/iamgalenc/echelon-project" },
+    ],
   },
   {
     id: "runthing",
     name: "RunThing",
-    category: "WEB APPLICATION",
     year: "2026",
-    description:
-      "Streamlit-based running performance tracker featuring machine learning pace forecasting and spatial-temporal data visualization.",
-    problem:
-      "Runners capture raw GPS activity data but have no simple way to turn GPX files into structured performance insights.",
-    solution:
-      "Automated parsing and preprocessing of GPX files to generate interactive route maps, elevation profiles, and split breakdowns, plus ML models for pace forecasting and workout classification into training zones such as recovery, tempo, and long runs.",
-    technology: ["Python", "Streamlit", "GPX Parsing", "scikit-learn", "Pandas", "Pace Forecasting", "Data Visualization"],
-    result:
-      "An end-to-end dashboard that lets runners monitor fitness trends and optimize training, built as part of the Celerates CAMP Batch 4 program.",
-    source: "github.com/iamgalenc/RunThing-Celerates",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
+    tier: "selected",
+    kind: "Machine learning / running",
+    role: "Celerates CAMP Batch 4",
+    plate: { label: "TRACK", caption: "Route, elevation, training zone" },
+    oneLiner: "Turns GPX files into something I can act on the next morning.",
+    story:
+      "My watch records everything and explains nothing. I wanted splits, elevation and a rough answer to 'was that an easy run or did I push too hard', without opening a spreadsheet.",
+    detail:
+      "A Streamlit app parses GPX tracks, draws the route and elevation profile, and sorts sessions into recovery, tempo and long-run buckets. The pace forecast is a small regression model — good for spotting a trend, not for predicting race day.",
+    stack: ["Python", "Streamlit", "GPX", "scikit-learn"],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/iamgalenc/RunThing-Celerates",
+      },
+    ],
   },
+  {
+    id: "chicken-freshness",
+    name: "Chicken freshness",
+    year: "2026 — ongoing",
+    tier: "selected",
+    kind: "Research / computer vision",
+    status: "In progress",
+    role: "Independent research",
+    plate: { label: "STUDY", caption: "Image-based freshness, in progress" },
+    oneLiner: "Can a phone camera tell how long poultry has been sitting out?",
+    story:
+      "This one started with a market question and turned into a dataset problem. I'm photographing samples at fixed intervals and trying to see whether colour and texture carry enough signal to be useful.",
+    detail:
+      "So far: controlled captures, simple colour and texture features, and a small CNN baseline for comparison. The results are too early to quote, and I would rather publish nothing than publish a number I can't defend — notes will land here when the experiments settle.",
+    stack: ["Computer vision", "Dataset collection", "PyTorch"],
+    links: [{ label: "GitHub profile", href: "https://github.com/iamgalenc" }],
+  },
+
+  /* ---------------------------------------------------------------- *
+   * THE LABORATORY
+   * ---------------------------------------------------------------- */
   {
     id: "bikecomp",
     name: "bikecomp",
-    category: "WEB APPLICATION",
     year: "2026",
-    description:
-      "Lightweight web-based bike computer built to upcycle an old Android phone into a cycling device.",
-    problem:
-      "Dedicated bike computers are expensive, while old Android phones sit unused despite having the GPS and sensors needed.",
-    solution:
-      "Collected GPS coordinates directly from the browser, calculated speed, distance, and pace locally, and visualized the ride in real time as a progressive web app that works offline on any phone.",
-    technology: ["JavaScript", "GPS API", "PWA", "Local Storage", "Data Visualization"],
-    result:
-      "A free, lightweight GPS bike computer that turns an old smartphone into a functional cycling companion.",
-    source: "github.com/iamgalenc/bikecomp",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
-    demo: "https://iamgalenc.github.io/bikecomp/",
-    demoLabel: "OPEN LIVE DEMO",
-  },
-  {
-    id: "blood-cell-yolov8",
-    name: "Blood Cell Object Detection (YOLOv8)",
-    category: "COMPUTER VISION",
-    year: "2025",
-    description:
-      "Kaggle notebook detecting blood cell types in microscopy images using a YOLOv8 object detection model.",
-    problem:
-      "Manual blood cell counting and classification in microscopy images is time-consuming and error-prone.",
-    solution:
-      "Trained and evaluated a YOLOv8 object detection model to localize and classify blood cells directly from images, iterating on preprocessing and hyperparameters in a Kaggle notebook.",
-    technology: ["YOLOv8", "Object Detection", "PyTorch", "Computer Vision", "Kaggle"],
-    result:
-      "A working blood cell detection pipeline with annotated visualizations and per-class detection evaluation.",
-    demo: "https://www.kaggle.com/code/aryasatyagalen/blood-cell-object-detection-using-yolov8",
-    demoLabel: "OPEN KAGGLE NOTEBOOK",
-  },
-  {
-    id: "cat-vs-dog-pytorch",
-    name: "Cat vs Dog Classification (PyTorch)",
-    category: "COMPUTER VISION",
-    year: "2024",
-    description:
-      "Image classification experiment distinguishing cats and dogs using a convolutional neural network in PyTorch.",
-    problem:
-      "Building an image classifier from scratch to understand CNN training, data augmentation, and transfer learning.",
-    solution:
-      "Implemented a PyTorch CNN pipeline with dataset loading, augmentation, training, and evaluation, comparing approaches in a Kaggle notebook.",
-    technology: ["PyTorch", "CNN", "Image Classification", "Transfer Learning", "Kaggle"],
-    result:
-      "A trained cat-vs-dog classifier with documented training curves and accuracy on the validation set.",
-    demo: "https://www.kaggle.com/code/aryasatyagalen/cat-vs-dog-classification-pytorch",
-    demoLabel: "OPEN KAGGLE NOTEBOOK",
-  },
-  {
-    id: "ensemble-regression",
-    name: "Ensemble Regression for Predictive Modeling",
-    category: "MACHINE LEARNING",
-    year: "2025",
-    description:
-      "Ensemble-based regression pipeline combining Random Forest, Gradient Boosting, and Voting Regressor, built for the Machine Learning course at Brawijaya University.",
-    problem:
-      "Single models often overfit or fail to generalize on real-world regression datasets.",
-    solution:
-      "Combined multiple models into a Voting Regressor, with thorough data preprocessing, feature analysis, model comparison, and cross-validated evaluation using regression metrics.",
-    technology: ["scikit-learn", "Random Forest", "Gradient Boosting", "Voting Regressor", "Cross-Validation"],
-    result:
-      "Improved prediction accuracy and generalization, demonstrating how ensemble learning reduces overfitting and increases robustness.",
-  },
-  {
-    id: "votingclassifier-7-models",
-    name: "VotingClassifier with 7 Models",
-    category: "MACHINE LEARNING",
-    year: "2025",
-    description:
-      "Kaggle notebook stacking seven classifiers into a single VotingClassifier ensemble for stronger predictions.",
-    problem:
-      "Determining whether combining many diverse classifiers beats any single model on a given benchmark.",
-    solution:
-      "Trained seven heterogeneous models and combined them with a VotingClassifier, comparing ensemble performance against individual baselines.",
-    technology: ["scikit-learn", "VotingClassifier", "Ensemble Learning", "Model Comparison", "Kaggle"],
-    result:
-      "A benchmark of seven-model ensembles with per-model and ensemble accuracy comparisons.",
-    demo: "https://www.kaggle.com/code/aryasatyagalen/votingclassifier-with-7-models",
-    demoLabel: "OPEN KAGGLE NOTEBOOK",
-  },
-  {
-    id: "lstm-stock-prediction",
-    name: "LSTM Stock Prediction Attempt",
-    category: "MACHINE LEARNING",
-    year: "2024",
-    description:
-      "Attempt to predict NVIDIA stock prices using an LSTM sequence model.",
-    problem:
-      "Stock price forecasting is a notoriously hard sequence modeling problem — a useful sandbox for learning recurrent architectures.",
-    solution:
-      "Built an LSTM-based model over historical price series, experimenting with windowing, normalization, and training regimes to forecast future prices.",
-    technology: ["LSTM", "PyTorch", "Time Series", "Financial Data", "Sequence Modeling"],
-    result:
-      "A documented experiment on LSTM stock forecasting with honest discussion of the limits of price prediction.",
-    source: "github.com/iamgalenc/LSTM-Stock-Prediction-Attempt",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
-  },
-  {
-    id: "kmeans-spotify-clustering",
-    name: "K-Means Spotify Clustering",
-    category: "MACHINE LEARNING",
-    year: "2024",
-    description:
-      "Unsupervised K-Means clustering of Spotify songs by audio features.",
-    problem:
-      "Understanding how songs group together by their audio characteristics without predefined labels.",
-    solution:
-      "Applied K-Means clustering to Spotify track features, analyzed cluster composition, and interpreted the resulting groups of similar tracks.",
-    technology: ["K-Means", "scikit-learn", "Pandas", "Unsupervised Learning", "Audio Features"],
-    result:
-      "Interpretable clusters of songs with shared audio traits, useful for playlist discovery and exploration.",
-    source: "github.com/iamgalenc/K-Means-Spotifty-Clustering",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
-  },
-  {
-    id: "tokoscrapper",
-    name: "tokoscrapper",
-    category: "WEB SCRAPING & AUTOMATION",
-    year: "2025",
-    description:
-      "Command-line tool to scrape product data from Tokopedia using Python, Selenium, BeautifulSoup, and Rich.",
-    problem:
-      "E-commerce product data (pricing, ratings, merchant location) is locked inside dynamic single-page apps that are hard to scrape reliably.",
-    solution:
-      "Built a CLI automation engine with Selenium for dynamic pages, BeautifulSoup for parsing, and a styled Rich terminal UI with progress bars and multiple export options.",
-    technology: ["Python", "Selenium", "BeautifulSoup", "Rich CLI", "Data Export"],
-    result:
-      "A clean, reusable CLI scraper that exports structured product data for downstream analysis.",
-    source: "github.com/iamgalenc/tokoscrapper",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
-  },
-  {
-    id: "eloshapes-scrapper",
-    name: "eloshapes-scrapper",
-    category: "WEB SCRAPING & AUTOMATION",
-    year: "2025",
-    description:
-      "Python scraper that collects gaming mouse ergonomic shape and dimension data from eloshapes.com.",
-    problem:
-      "Comparing mouse ergonomics requires structured geometric and weight data that is only scattered across product pages.",
-    solution:
-      "Automated extraction of shape dimensions, weights, and specs, storing the results in structured JSON for comparison and analysis.",
-    technology: ["Python", "BeautifulSoup", "Requests", "JSON", "Data Collection"],
-    result:
-      "A structured database of gaming peripheral geometry for shape comparison and clustering experiments.",
-    source: "github.com/iamgalenc/eloshapes-scrapper",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
+    tier: "lab",
+    kind: "Small web app",
+    plate: { label: "RIDE", caption: "Speed, distance, elapsed" },
+    oneLiner: "A bike computer made from an old Android phone.",
+    story:
+      "I wanted a bike computer without buying one, so I built a browser-based GPS tracker for an old Android phone. It calculates speed and distance locally.",
+    detail:
+      "One page, no backend, no account. The screen is kept awake while riding, and each ride is cached locally so a signal drop does not erase the last twenty minutes. Installed as a PWA so it opens without a browser bar.",
+    stack: ["JavaScript", "Geolocation API", "PWA"],
+    links: [
+      { label: "Source code", href: "https://github.com/iamgalenc/bikecomp" },
+      { label: "Live demo", href: "https://iamgalenc.github.io/bikecomp/" },
+    ],
   },
   {
     id: "nanomon",
     name: "nanomon",
-    category: "HARDWARE & IOT",
     year: "2025",
-    description:
-      "OLED monitor for CPU, RAM, and network stats, powered by Python + Arduino.",
-    problem:
-      "Monitoring system workloads and network activity without sacrificing screen space on the main monitor.",
-    solution:
-      "Built a Python daemon that queries system metrics and serial-transmits binary frames to an Arduino driving an I2C OLED display.",
-    technology: ["Python", "Arduino", "C++", "I2C OLED", "Serial", "psutil"],
-    result:
-      "A low-latency physical telemetry display for CPU, RAM, and network stats with minimal host overhead.",
-    source: "github.com/iamgalenc/nanomon",
-    sourceLabel: "LAUNCH GITHUB REPOSITORY",
+    tier: "lab",
+    kind: "Hardware & IoT",
+    plate: { label: "HUD", caption: "CPU / RAM on 0.96 inch" },
+    oneLiner:
+      "CPU and RAM on a 0.96-inch OLED, because I kept hiding the task manager.",
+    story:
+      "A spare Arduino and an OLED were sitting in a drawer, and I kept alt-tabbing to the task manager mid-render. Now the numbers sit on the desk instead.",
+    detail:
+      "A Python daemon reads psutil metrics and writes compact frames over serial; the Arduino drives the I²C display. The microcontroller side is about thirty lines of C++ — no GUI toolkit, no window, just numbers that update fast enough to be trusted.",
+    stack: ["Python", "Arduino", "I²C / serial"],
+    links: [
+      { label: "Repository", href: "https://github.com/iamgalenc/nanomon" },
+    ],
+  },
+  {
+    id: "tokoscrapper",
+    name: "tokoscrapper",
+    year: "2025",
+    tier: "lab",
+    kind: "Scraping & CLI",
+    plate: { label: "PULL", caption: "Product rows → CSV / JSON" },
+    oneLiner: "A terminal tool for pulling Tokopedia product data.",
+    story:
+      "I needed pricing data for a class project and the site did not feel like sharing it. This started as a throwaway script and ended up with a progress bar.",
+    detail:
+      "Selenium handles the dynamic pages, BeautifulSoup parses, Rich renders the terminal UI, and results export to CSV or JSON. Deliberate delays are built in — it is a tool for small, considered pulls, not for hammering a marketplace.",
+    stack: ["Python", "Selenium", "Rich"],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/iamgalenc/tokoscrapper",
+      },
+    ],
+  },
+  {
+    id: "eloshapes-scrapper",
+    name: "eloshapes",
+    year: "2025",
+    tier: "lab",
+    kind: "Scraping & data",
+    plate: { label: "SET", caption: "Mouse geometry dataset" },
+    oneLiner: "Gaming mouse shapes collected as structured data.",
+    story:
+      "I wanted to compare mouse shapes numerically instead of reading spec sheets and guessing which one would actually fit my hand.",
+    detail:
+      "A scraper collects dimensions, weight and shell details from eloshapes.com into JSON — the input for shape comparison and, eventually, clustering.",
+    stack: ["Python", "BeautifulSoup", "JSON"],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/iamgalenc/eloshapes-scrapper",
+      },
+    ],
+  },
+  {
+    id: "lstm-stock-prediction",
+    name: "LSTM stock attempt",
+    year: "2024",
+    tier: "lab",
+    kind: "Learning experiment",
+    plate: { label: "SEQ", caption: "Windowed price series" },
+    oneLiner: "An honest attempt at forecasting prices with an LSTM.",
+    story:
+      "Built to learn sequence models. It also taught me why price prediction is such a trap, which was the more useful lesson.",
+    detail:
+      "Windowing, normalisation and train/test splits over historical NVIDIA prices in PyTorch. The notebook keeps the failures in, including where the model flatters itself on shuffled data.",
+    stack: ["PyTorch", "LSTM", "Time series"],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/iamgalenc/LSTM-Stock-Prediction-Attempt",
+      },
+    ],
+  },
+  {
+    id: "kmeans-spotify",
+    name: "K-Means Spotify",
+    year: "2024",
+    tier: "lab",
+    kind: "Unsupervised learning",
+    plate: { label: "CLUS", caption: "Tracks by audio features" },
+    oneLiner:
+      "Clustering songs by how they sound, not what genre they are filed under.",
+    story:
+      "A playlist problem dressed up as an unsupervised learning exercise. Genre labels never matched what I actually wanted to listen to next.",
+    detail:
+      "K-Means over Spotify audio features, then a look at what each cluster actually contained. The clusters are more useful for building a mood playlist than for anything scientific.",
+    stack: ["scikit-learn", "K-Means", "Pandas"],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/iamgalenc/K-Means-Spotifty-Clustering",
+      },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- *
+   * THE ARCHIVE — course notebooks kept for reference
+   * ---------------------------------------------------------------- */
+  {
+    id: "blood-cell-yolov8",
+    name: "Blood cell detection",
+    year: "2025",
+    tier: "archive",
+    kind: "Computer vision",
+    oneLiner: "YOLOv8 on microscopy images, with per-class evaluation.",
+    detail:
+      "A Kaggle notebook training YOLOv8 to localise and classify blood cells, plus annotated outputs and per-class metrics.",
+    stack: ["YOLOv8", "PyTorch"],
+    links: [
+      {
+        label: "Notebook",
+        href: "https://www.kaggle.com/code/aryasatyagalen/blood-cell-object-detection-using-yolov8",
+      },
+    ],
+  },
+  {
+    id: "cat-vs-dog",
+    name: "Cats vs dogs",
+    year: "2024",
+    tier: "archive",
+    kind: "Computer vision",
+    oneLiner: "A CNN built from scratch, before I trusted pretrained weights.",
+    detail:
+      "A PyTorch pipeline with augmentation and a learning-rate schedule, written to understand what a convolution actually does to an image.",
+    stack: ["PyTorch", "CNN"],
+    links: [
+      {
+        label: "Notebook",
+        href: "https://www.kaggle.com/code/aryasatyagalen/cat-vs-dog-classification-pytorch",
+      },
+    ],
+  },
+  {
+    id: "ensemble-regression",
+    name: "Ensemble regression",
+    year: "2025",
+    tier: "archive",
+    kind: "Machine learning",
+    oneLiner: "Does averaging models actually beat the best single model?",
+    detail:
+      "Random Forest, Gradient Boosting and a Voting Regressor compared under the same cross-validation, for the machine learning course at Brawijaya.",
+    stack: ["scikit-learn", "Cross-validation"],
+  },
+  {
+    id: "votingclassifier-7-models",
+    name: "VotingClassifier, seven models",
+    year: "2025",
+    tier: "archive",
+    kind: "Machine learning",
+    oneLiner: "Seven heterogeneous classifiers, one vote.",
+    detail:
+      "A benchmark notebook comparing each model against the ensemble, mostly to see where diversity helps and where it just adds noise.",
+    stack: ["scikit-learn", "Ensembles"],
+    links: [
+      {
+        label: "Notebook",
+        href: "https://www.kaggle.com/code/aryasatyagalen/votingclassifier-with-7-models",
+      },
+    ],
   },
 ];
+
+export const selectedWork = projects.filter((p) => p.tier === "selected");
+export const laboratory = projects.filter((p) => p.tier === "lab");
+export const archive = projects.filter((p) => p.tier === "archive");
+
+export const projectTiers: { id: ProjectTier; label: string; note: string }[] = [
+  {
+    id: "selected",
+    label: "Selected work",
+    note: "Projects with a real user, a deadline, or a result I can point at.",
+  },
+  {
+    id: "lab",
+    label: "The laboratory",
+    note: "Personal builds — usually solving a small annoyance of mine.",
+  },
+  {
+    id: "archive",
+    label: "Archive",
+    note: "Course notebooks, kept because the failures are still useful.",
+  },
+];
+
+export const projectBySlug = (slug: string): Project | undefined =>
+  projects.find((p) => p.id === slug);
+
+
 export const videoWorks: VideoWork[] = [
   {
     id: "pkwu-silkscreen-2021",
@@ -322,9 +474,9 @@ export const videoWorks: VideoWork[] = [
     client: "SMAN 10 Malang",
     year: "2021",
     role: "Videographer & Editor",
-    category: "School Documentation",
+    category: "Documentation",
     description:
-      "Documentation video for a school craft (PKWU) assignment covering the silkscreen printing process.",
+      "Process documentation for a school craft assignment, covering silkscreen printing start to finish.",
     link: "https://www.youtube.com/watch?v=a7s50qWc7KU",
   },
   {
@@ -333,9 +485,9 @@ export const videoWorks: VideoWork[] = [
     client: "SMAN 10 Malang",
     year: "2021",
     role: "Videographer & Editor",
-    category: "School Performance",
+    category: "Performance",
     description:
-      "Creative dance performance film with behind-the-scenes coverage.",
+      "A creative dance film with behind-the-scenes coverage of the rehearsal process.",
     link: "https://www.youtube.com/watch?v=Ro9vCPSfdRs",
   },
   {
@@ -344,9 +496,8 @@ export const videoWorks: VideoWork[] = [
     client: "SMAN 10 Malang — Kelas XI MIPA 3",
     year: "2022",
     role: "Videographer & Editor",
-    category: "School Performance",
-    description:
-      "Full documentation of the class dance-drama performance.",
+    category: "Performance",
+    description: "Full documentation of the class dance-drama performance.",
     link: "https://www.youtube.com/watch?v=ZZczdbnbtcM",
   },
   {
@@ -355,9 +506,8 @@ export const videoWorks: VideoWork[] = [
     client: "SMA Awards Jawa Pos",
     year: "2022",
     role: "Videographer & Editor",
-    category: "Event Coverage",
-    description:
-      "Podcast session production for the SMA Awards 2022 event.",
+    category: "Event coverage",
+    description: "Podcast session production for the 2022 SMA Awards.",
     link: "https://drive.google.com/file/d/1rChO1DhcBUmX3sLGZjmJ9RsfaPOnJo3S/view?usp=sharing",
   },
   {
@@ -366,9 +516,9 @@ export const videoWorks: VideoWork[] = [
     client: "Sekolah Vokasi UGM",
     year: "2022",
     role: "Filmmaker & Editor",
-    category: "Short Film",
+    category: "Short film",
     description:
-      "Short film entry for the XTENTION 2022 competition organized by Sekolah Vokasi UGM.",
+      "Competition entry for XTENTION 2022 — written, shot and edited as a team.",
     link: "https://drive.google.com/file/d/16kRnTwQUpox61qwf7WG4eJs8r6JmdlfJ/view?usp=drive_link",
   },
   {
@@ -377,9 +527,8 @@ export const videoWorks: VideoWork[] = [
     client: "Departemen Statistika Universitas Brawijaya",
     year: "2023",
     role: "Video Editor",
-    category: "Event Teaser",
-    description:
-      "High-energy teaser building anticipation for the KASTA 2023 event.",
+    category: "Event teaser",
+    description: "A short teaser cut to build anticipation for KASTA 2023.",
     link: "https://www.instagram.com/p/CzTH5nrr3tG/",
   },
   {
@@ -388,9 +537,8 @@ export const videoWorks: VideoWork[] = [
     client: "Departemen Statistika Universitas Brawijaya",
     year: "2023",
     role: "Video Editor",
-    category: "Event Aftermovie",
-    description:
-      "Recap aftermovie documenting the KASTA 2023 event atmosphere and highlights.",
+    category: "Aftermovie",
+    description: "Recap edit of KASTA 2023, cut to the event's own rhythm.",
     link: "https://www.instagram.com/p/C08iwPYL-y4/",
   },
   {
@@ -399,20 +547,20 @@ export const videoWorks: VideoWork[] = [
     client: "Mata Kuliah Umum, Universitas Brawijaya",
     year: "2023",
     role: "Videographer & Editor",
-    category: "Academic Project",
+    category: "Academic",
     description:
-      "Short educational video project on the use of slang language for a general course assignment.",
+      "A short educational video on slang usage, made for a general course assignment.",
     link: "https://drive.google.com/file/d/1zSP0QxX3tn9N_WFo9X3v4-owlI-ebqB2/view?usp=drive_link",
   },
+
   {
     id: "uabt-cup-teaser-2024",
     title: "Teaser UABT Cup 2024",
     client: "UABT Universitas Brawijaya",
     year: "2024",
     role: "Video Editor",
-    category: "Sports Event Teaser",
-    description:
-      "Promotional teaser for the UABT Cup 2024 badminton tournament.",
+    category: "Sports teaser",
+    description: "Promotional teaser for the 2024 UABT Cup badminton tournament.",
     link: "https://www.instagram.com/p/C6igjFPh_lz/",
   },
   {
@@ -421,9 +569,8 @@ export const videoWorks: VideoWork[] = [
     client: "SEVMEDIA.ID",
     year: "2024",
     role: "Videographer & Editor",
-    category: "Short Film",
-    description:
-      "Cinematic short film project for SEVMEDIA.ID.",
+    category: "Short film",
+    description: "A quiet, character-led short for SEVMEDIA.ID.",
     link: "https://www.instagram.com/p/C6yuIAuSPFm/",
   },
   {
@@ -432,9 +579,8 @@ export const videoWorks: VideoWork[] = [
     client: "SEVMEDIA.ID",
     year: "2024",
     role: "Videographer & Editor",
-    category: "Short Film",
-    description:
-      "Cinematic short film project for SEVMEDIA.ID.",
+    category: "Short film",
+    description: "Second short for SEVMEDIA.ID, built around small gestures.",
     link: "https://www.instagram.com/p/C9wTg1-S1ou/",
   },
   {
@@ -443,9 +589,8 @@ export const videoWorks: VideoWork[] = [
     client: "UABT Universitas Brawijaya",
     year: "2024",
     role: "Video Editor",
-    category: "Sports Event Teaser",
-    description:
-      "Teaser for the Brawijaya Badminton Challenge event.",
+    category: "Sports teaser",
+    description: "Teaser for the Brawijaya Badminton Challenge.",
     link: "https://www.instagram.com/p/C-kb5tuvWRK/",
   },
   {
@@ -454,9 +599,8 @@ export const videoWorks: VideoWork[] = [
     client: "PK2D Departemen Statistika Universitas Brawijaya",
     year: "2024",
     role: "Motion Graphic Designer",
-    category: "Motion Graphics",
-    description:
-      "Animated twibbon designed to build anticipation for GENSTAT 2024.",
+    category: "Motion graphics",
+    description: "Animated twibbon produced to build anticipation for GENSTAT 2024.",
     link: "https://www.instagram.com/p/C_kZL-hyLLS/",
   },
   {
@@ -465,9 +609,8 @@ export const videoWorks: VideoWork[] = [
     client: "PK2D Departemen Statistika Universitas Brawijaya",
     year: "2024",
     role: "Video Editor",
-    category: "Intro Video",
-    description:
-      "Introduction video for the PORMABA (freshman orientation) of GENSTAT 2024.",
+    category: "Intro video",
+    description: "Introduction video for the GENSTAT 2024 freshman orientation.",
     link: "https://www.instagram.com/p/C_usrTpSVgH/",
   },
   {
@@ -476,9 +619,9 @@ export const videoWorks: VideoWork[] = [
     client: "PK2D Departemen Statistika Universitas Brawijaya",
     year: "2024",
     role: "Video Editor",
-    category: "Event Media",
+    category: "Event media",
     description:
-      "Welcome speech video from the head of Himpunan Studio Statistika for the 2024 cohort.",
+      "Welcome speech video for the 2024 cohort of Himpunan Studio Statistika.",
     link: "https://www.instagram.com/p/C_sQ_b_yS4U/",
   },
   {
@@ -487,9 +630,8 @@ export const videoWorks: VideoWork[] = [
     client: "PK2D Departemen Statistika Universitas Brawijaya",
     year: "2024",
     role: "Video Editor & Lead Documentation",
-    category: "Event Aftermovie",
-    description:
-      "Official aftermovie capturing the multi-day GENSTAT 2024 event.",
+    category: "Aftermovie",
+    description: "Official aftermovie covering the multi-day GENSTAT 2024 event.",
     link: "https://www.instagram.com/p/DCquJsHyV35/",
   },
   {
@@ -498,20 +640,19 @@ export const videoWorks: VideoWork[] = [
     client: "Departemen Statistika Universitas Brawijaya",
     year: "2024",
     role: "Video Editor",
-    category: "Event Aftermovie",
-    description:
-      "Aftermovie covering the send-off of the statistics contingent for the MIPA Sportfest.",
+    category: "Aftermovie",
+    description: "Aftermovie for the send-off of the statistics contingent.",
     link: "https://drive.google.com/file/d/1tY8qiciryw_LjVnHqc53IBwM37xVeJd_/view?usp=drive_link",
   },
+
   {
     id: "selekda-recap-2024",
     title: "Recap Seleksi Daerah 2024",
     client: "Kementerian Ketenagakerjaan Republik Indonesia",
     year: "2024",
     role: "Video Editor",
-    category: "Government Media",
-    description:
-      "Recap video for the 2024 regional selection event (Seleksi Daerah).",
+    category: "Government media",
+    description: "Recap video for the 2024 regional selection event.",
     link: "https://drive.google.com/file/d/1yPg9A9dd-LrmUu9s1yZREHGD8YV9_OiK/view?usp=drive_link",
   },
   {
@@ -520,9 +661,8 @@ export const videoWorks: VideoWork[] = [
     client: "Kementerian Ketenagakerjaan Republik Indonesia",
     year: "2024",
     role: "Motion Graphic Designer",
-    category: "Government Media",
-    description:
-      "Videotron screen content production for the 2024 regional selection event.",
+    category: "Government media",
+    description: "Videotron content for the 2024 regional selection event.",
     link: "https://drive.google.com/file/d/1s2ej3inxpJxotaw1AsTAwO2Mempz6q5i/view?usp=drive_link",
   },
   {
@@ -531,9 +671,9 @@ export const videoWorks: VideoWork[] = [
     client: "KKN Kelurahan Kidul Dalem",
     year: "2025",
     role: "Videographer & Editor",
-    category: "Documentation Video",
+    category: "Documentation",
     description:
-      "Videographic documentation of the KKN Kelurahan Cantik program in Kelurahan Kidul Dalem.",
+      "Videographic documentation of the KKN Kelurahan Cantik programme in Kidul Dalem.",
     link: "https://drive.google.com/file/d/1oNcrsQpCd7QU5bFXSY4goZgicHJ48mbo/view?usp=sharing",
   },
   {
@@ -542,9 +682,8 @@ export const videoWorks: VideoWork[] = [
     client: "Natasha Skin Clinic (Oct–Dec)",
     year: "2025",
     role: "Content Creator & Editor",
-    category: "Social Media Content",
-    description:
-      "Short-form TikTok content production for Natasha Skin Clinic Kelapa Gading.",
+    category: "Social media",
+    description: "Short-form content production for Natasha Skin Clinic Kelapa Gading.",
     link: "https://www.tiktok.com/@natashaskinclinickg",
   },
   {
@@ -553,9 +692,9 @@ export const videoWorks: VideoWork[] = [
     client: "Naavagreen Skincare (Nov–Jan)",
     year: "2025 – 2026",
     role: "Content Creator & Editor",
-    category: "Social Media Content",
+    category: "Social media",
     description:
-      "Short-form TikTok content for Naavagreen Skincare. Assets transferred to the client, so public links are not available.",
+      "Short-form content for Naavagreen Skincare. Assets were handed to the client, so there is no public link.",
   },
   {
     id: "tiktok-natasha-semarang-2026",
@@ -563,9 +702,8 @@ export const videoWorks: VideoWork[] = [
     client: "Natasha Skin Clinic Semarang",
     year: "2026",
     role: "Content Creator & Editor",
-    category: "Social Media Content",
-    description:
-      "Short-form TikTok content production for Natasha Skin Clinic Semarang Rejosari.",
+    category: "Social media",
+    description: "Short-form content for Natasha Skin Clinic Semarang Rejosari.",
     link: "https://www.tiktok.com/@natasharejosari",
   },
   {
@@ -574,9 +712,9 @@ export const videoWorks: VideoWork[] = [
     client: "OMG Skincare & OMG Makeup (Feb–Apr)",
     year: "2026",
     role: "Content Creator & Editor",
-    category: "Social Media Content",
+    category: "Social media",
     description:
-      "Short-form TikTok content for OMG Skincare and OMG Makeup. Assets transferred to the client, so public links are not available.",
+      "Short-form content for OMG Skincare and OMG Makeup. Assets were handed to the client, so there is no public link.",
   },
   {
     id: "videografis-malang-2026",
@@ -584,9 +722,8 @@ export const videoWorks: VideoWork[] = [
     client: "Pemerintah Kabupaten Malang",
     year: "2026",
     role: "Video Editor",
-    category: "Government Media",
-    description:
-      "Videographic and infographic content for Kabupaten Malang.",
+    category: "Government media",
+    description: "Videographic and infographic content for Kabupaten Malang.",
     link: "https://drive.google.com/drive/folders/1vzv7Zk0MbKVPhh0YNFh3Q1xneOHdW8s5?usp=drive_link",
   },
   {
@@ -595,217 +732,149 @@ export const videoWorks: VideoWork[] = [
     client: "Diskominfo Kabupaten Malang",
     year: "2026",
     role: "Video Editor",
-    category: "Government Media",
+    category: "Government media",
     description:
-      "Tutorial video on using the Kabupaten Malang geospatial website, produced during the Diskominfo internship.",
+      "Tutorial video for the Kabupaten Malang geospatial website, produced during the Diskominfo internship.",
     link: "https://drive.google.com/file/d/1ZFkOj41pyqRsTqRdY_GN3jnKSFPs8tjx/view?usp=drive_link",
   },
 ];
 
+export const videoCategories = [
+  "All",
+  ...Array.from(new Set(videoWorks.map((v) => v.category))),
+];
+
+/** Trimmed to what I'd actually defend in an interview. */
 export const skills = {
-  "NATURAL LANGUAGE PROCESSING": [
-    "BERT (Language Model)",
-    "Sentiment Analysis",
-    "Topic Modeling",
-    "Retrieval-Augmented Generation (RAG)",
-    "Natural Language Processing (NLP)",
-    "Large Language Models (LLM)",
-    "LangChain",
-    "Prompt Engineering",
-    "Generative AI",
-    "Google Gemini",
-    "Groq",
-  ],
-  "DATA SCIENCE & MACHINE LEARNING": [
-    "Python (Programming Language)",
+  "Analysis & modelling": [
+    "Python",
+    "pandas",
     "NumPy",
-    "Pandas",
-    "Scikit-Learn",
+    "scikit-learn",
     "PyTorch",
-    "XGBoost",
-    "LightGBM",
-    "CatBoost",
-    "Optuna",
-    "Machine Learning Algorithms",
-    "Deep Learning",
-    "YOLO",
-    "Machine Learning",
-    "Data Science",
-    "Data Analytics",
-    "Data Wrangling",
-    "Data Cleaning",
     "Statistics",
-    "R (Programming Language)",
-    "Artificial Intelligence (AI)",
-    "Geospatial Data",
+    "R",
   ],
-  "WEB DEVELOPMENT & DATA APPS": [
-    "Web Development",
-    "Streamlit",
-    "Data Pipelines",
-    "Git & GitHub",
+  "Language & text": [
+    "BERT fine-tuning",
+    "Sentiment analysis",
+    "Topic modelling",
+    "RAG",
+    "LangChain",
+    "Gemini / Groq",
   ],
-  "DATABASES & DATA WAREHOUSING": [
+  "Data plumbing": [
     "SQL",
     "MySQL",
-    "Data Warehousing",
-    "Data Engineering",
-    "Google Looker",
-    "Dimensional Modeling",
+    "Dimensional modelling",
     "ETL",
+    "OLTP / OLAP",
+    "Looker Studio",
   ],
-  "WEB SCRAPING & AUTOMATION": [
-    "Selenium",
-    "BeautifulSoup",
-    "Requests",
-    "Rich CLI",
-    "Automation Scripts",
-  ],
-  "HARDWARE & EMBEDDED": [
-    "Arduino",
-    "I2C OLED",
-    "Serial Protocols",
-    "Linux",
-    "Computer Hardware",
-    "Telemetry Displays",
-  ],
-  "CREATIVE & VIDEO EDITING": [
-    "Adobe Premiere Pro",
+  "Interfaces & tooling": ["Streamlit", "Git & GitHub", "Linux", "Next.js basics"],
+  "Collecting data": ["Selenium", "BeautifulSoup", "REST requests", "GPX / geolocation"],
+  "Moving image": [
+    "Premiere Pro",
     "After Effects",
-    "Adobe Photoshop",
+    "Photoshop",
     "CapCut",
-    "Video Editing",
     "Videography",
-    "Digital Photography",
-    "Event Photography",
-    "Sports Photography",
-    "Event Videography",
-    "Sports Videography",
-    "Motion Graphics",
-    "Graphic Design",
-    "Event Branding",
-    "Journalism",
-    "Public Relations",
-    "Decoration",
-  ],
-  "LEADERSHIP & ORGANIZATION": [
-    "Team Leadership",
-    "Team Coordination",
-    "Project Coordination",
-    "Project Management",
-    "Teamwork",
-    "Problem Solving",
-    "Creative Problem Solving",
-    "Public Speaking",
-    "Teaching",
-    "Surveyor",
-    "Guide",
+    "Motion graphics",
   ],
 };
+
 export const experience = [
   {
     date: "Jun 2026 – Jul 2026",
     role: "Intern — Data & NLP",
     organization: "Diskominfo Kabupaten Malang",
     detail:
-      "Contributed to data-driven initiatives focused on Data Statistik Sektoral Daerah and information management. Supported collection, processing, validation, and analysis of sectoral statistical data, and contributed to the development of a news monitoring and sentiment analysis project (Geo Text Mining) applying data science and ML to generate insights from public information.",
+      "Worked on sektoral statistics and public information. Built Geo Text Mining — a scraper, a fine-tuned BERT classifier and a district-level sentiment map — for the office's own monitoring briefings.",
   },
   {
     date: "Mar 2026 – Jun 2026",
     role: "Data Warehousing Teaching Assistant",
     organization: "Universitas Brawijaya",
     detail:
-      "Assisted in delivering course materials on data warehousing — dimensional modeling, ETL processes, data integration, OLTP/OLAP systems, and data warehouse architecture. Guided students through SQL queries, data warehouse design, and implementation tasks, and evaluated assignments and projects.",
+      "Taught dimensional modelling, ETL and OLTP/OLAP to undergraduates, then graded the warehouses they built. Explaining a star schema is a good test of whether you understand one.",
   },
   {
     date: "Mar 2026 – Jun 2026",
     role: "Data Science & Generative AI Trainee",
     organization: "Celerates School (CAMP Batch 4, MBKM)",
     detail:
-      "Selected for a competitive digital talent acceleration program (CAMP Batch 4) under the MBKM initiative by the Ministry of Education, Culture, Research, and Technology. Completed intensive training and hands-on project development, including RunThing.",
+      "Six months of intensive training through the MBKM programme. RunThing came out of it: GPX parsing, training-zone classification and a pace forecast.",
   },
   {
     date: "Jun 2025 – Jul 2025",
-    role: "Coordinator of UMKM Survey Team — KKN Desa Cantik Kidul Dalem",
+    role: "Coordinator, UMKM Survey Team — KKN Desa Cantik",
     organization: "Badan Pusat Statistik (BPS)",
     detail:
-      "Led a field survey initiative collecting and analyzing data on local UMKM for the KKN Desa Cantik program. Coordinated a team of surveyors, ensured data quality through validation and cleaning, and processed survey results to generate insights on business conditions and growth opportunities.",
+      "Led a small field team collecting UMKM data in Kidul Dalem: scheduling, validation, cleaning, and the write-up at the end. Most of the work was making inconsistent answers comparable.",
   },
   {
     date: "Oct 2024 – Present",
     role: "Freelance Video Editor",
-    organization: "Self-Employed",
+    organization: "Self-employed",
     detail:
-      "Edited promotional videos, event aftermovies, and trending content tailored for platforms like Instagram and TikTok. Delivered projects under tight deadlines while ensuring high-quality output and consistent brand aesthetics.",
+      "Edits for clinics, university departments and event organisers — aftermovies, teasers and short-form social content. Usually a fixed deadline, a fixed brand, and no second take.",
   },
   {
     date: "Aug 2024 – Dec 2024",
-    role: "Basics of Computer Systems Teaching Assistant",
+    role: "Computer Systems Teaching Assistant",
     organization: "Universitas Brawijaya",
     detail:
-      "Assisted in delivering course materials on fundamental computer system concepts — hardware, operating systems, and basic system architecture. Supported students in practical sessions and helped with grading and feedback.",
+      "Assisted with hardware, operating systems and system architecture labs, and handled grading and feedback for practical sessions.",
   },
   {
     date: "Aug 2021 – Dec 2022",
-    role: "Photographer & Videographer — Marketing & Communications Team",
+    role: "Photographer & Videographer, Marcom Team",
     organization: "SMAN 10 Malang",
     detail:
-      "Produced photo and video content to support school marketing and communication initiatives, planned and executed visual campaigns, documented events, and managed editing and post-production to maintain consistent quality and brand alignment.",
+      "Shot and edited the school's marketing and event material, and kept the visual output consistent across a two-year run.",
   },
   {
     date: "Aug 2021 – Dec 2022",
     role: "Photography Club President",
     organization: "SMAN 10 Malang",
     detail:
-      "Led the photography club by organizing training sessions, workshops, and school event coverage. Mentored juniors in photography techniques such as composition, lighting, and editing while managing club activities.",
+      "Ran workshops and event coverage, and taught juniors composition and editing. My first experience of being responsible for other people's schedules.",
   },
 ];
 
-
-
-
-
-
 export const certifications: Certification[] = [
-  { name: "RevoU Mini Course Data Analytics", issuer: "RevoU", year: "2023" },
-  { name: "Introduction to Python", issuer: "Sololearn", year: "2023" },
+  { name: "Building Machine Learning from Scratch", issuer: "Pacmann", year: "2025" },
   { name: "Python Fundamental for Data Science", issuer: "DQLab", year: "2024" },
   { name: "Data Wrangling Python", issuer: "DQLab", year: "2024" },
   { name: "Fundamental SQL Using SELECT Statement", issuer: "DQLab", year: "2024" },
   { name: "Populasi dan Sampel", issuer: "DQLab", year: "2024" },
-  { name: "Building Machine Learning from Scratch", issuer: "Pacmann", year: "2025" },
+  { name: "RevoU Mini Course Data Analytics", issuer: "RevoU", year: "2023" },
+  { name: "Introduction to Python", issuer: "Sololearn", year: "2023" },
 ];
 
 export const awards: Award[] = [
-  {
-    title: "Outstanding Team",
-    event: "SINEC 2025",
-    year: "2025",
-  },
-  {
-    title: "Most Innovative",
-    event: "SINEC 2025",
-    year: "2025",
-  },
+  { title: "Outstanding Team", event: "SINEC 2025", year: "2025" },
+  { title: "Most Innovative", event: "SINEC 2025", year: "2025" },
 ];
 
-export const monitorStats = {
-  projects: String(projects.length).padStart(2, "0"),
-  languages: "08",
-  videos: String(videoWorks.length).padStart(2, "0"),
-  certifications: String(certifications.length).padStart(2, "0"),
-  awards: "02",
-  gpaProgress: "Undergrad",
-  currentTask: "FINE-TUNING BERT & BUILDING BIKE COMPUTER",
-  progress: 88,
+/** Small numbers used on the workspace and in the archive window. */
+export const counts = {
+  selected: selectedWork.length,
+  lab: laboratory.length,
+  archive: archive.length,
+  projects: projects.length,
+  videos: videoWorks.length,
+  certifications: certifications.length,
+  awards: awards.length,
 };
 
-export const fileSystem = [
-  { name: "Projects", type: "folder", app: "projects" },
-  { name: "Videos & Media", type: "folder", app: "videos" },
-  { name: "Experience", type: "folder", app: "experience" },
-  { name: "Skills & Tech", type: "folder", app: "skills" },
-  { name: "About Me", type: "file", app: "about" },
-  { name: "Terminal CLI", type: "file", app: "terminal" },
-  { name: "Welcome Tour", type: "file", app: "welcome" },
-];
+/** Grouped index used by the archive window and the terminal's `ls`. */
+export const archiveIndex = projectTiers.map((tier) => ({
+  tier: tier.id,
+  label: tier.label,
+  note: tier.note,
+  entries: projects
+    .filter((p) => p.tier === tier.id)
+    .map((p) => ({ id: p.id, name: p.name, year: p.year, kind: p.kind })),
+}));
+

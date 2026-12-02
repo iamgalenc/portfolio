@@ -3,33 +3,36 @@
 @tailwind utilities;
 
 /* ------------------------------------------------------------------
-   centrinOS — 100% UNIFIED MONOSPACE BRUTALIST DESIGN SYSTEM
-   Single font family for ALL elements without exception.
+   centrinOS v2 — Swiss-industrial personal workspace
+   One palette, three typefaces, used deliberately:
+     Instrument Sans  → everything readable (default)
+     DM Mono          → technical metadata only (labels, timestamps, ids)
+     Instrument Serif → editorial accents (pull quotes, section markers)
    ------------------------------------------------------------------ */
 :root {
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 
-  /* THEME: RAW MONOCHROME (DEFAULT) */
-  --os-bg: #050505;
-  --os-surface: #0e0e0e;
-  --os-surface-2: #161616;
-  --os-surface-3: #222222;
+  /* THEME: STUDIO (DEFAULT) */
+  --os-bg: #141414;
+  --os-surface: #202020;
+  --os-surface-2: #1a1a1a;
+  --os-surface-3: #262626;
 
-  --os-border: #333333;
-  --os-border-strong: #666666;
-  --os-border-ink: #ffffff;
-  --os-accent: #ffffff;
-  --os-accent-fg: #000000;
+  --os-border: #414141;
+  --os-border-strong: #565656;
+  --os-border-ink: #e9e7e2;
+  --os-accent: #d5e64c;
+  --os-accent-fg: #141414;
 
-  --os-text: #f4f4f4;
-  --os-body: #d6d6d6;
-  --os-muted: #9a9a9a;
-  --os-faint: #6f6f6f;
+  --os-text: #e9e7e2;
+  --os-body: #c7c5bf;
+  --os-muted: #918e87;
+  --os-faint: #6b6963;
 
-  --os-shadow: 4px 4px 0px #ffffff;
-  --os-shadow-sm: 2px 2px 0px #ffffff;
-  --os-shadow-black: 4px 4px 0px #000000;
+  --os-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --os-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --os-shadow-hard: 6px 6px 0 #0b0b0b;
 
   /* Type System */
   --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, Consolas, monospace;
@@ -37,453 +40,105 @@
   --font-display: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
 }
 
-/* THEME: CYBER MATRIX */
+/* Optional themes — kept for people who like the old machine-room look. */
 [data-theme="matrix"] {
-  --os-bg: #030804;
-  --os-surface: #071409;
-  --os-surface-2: #0e2412;
-  --os-surface-3: #16361a;
-
-  --os-border: #1a4d23;
-  --os-border-strong: #00ff66;
-  --os-border-ink: #00ff66;
-  --os-accent: #00ff66;
-  --os-accent-fg: #000000;
-
-  --os-text: #00ff66;
-  --os-body: #a8f5c0;
-  --os-muted: #4e9e66;
-  --os-faint: #255734;
-
-  --os-shadow: 4px 4px 0px #00ff66;
-  --os-shadow-sm: 2px 2px 0px #00ff66;
+  --os-bg: #0b0f0c;
+  --os-surface: #131a15;
+  --os-surface-2: #0f1511;
+  --os-surface-3: #1b241d;
+  --os-border: #33463a;
+  --os-border-strong: #46604f;
+  --os-border-ink: #d8f3e2;
+  --os-accent: #6ee7a0;
+  --os-accent-fg: #0b0f0c;
+  --os-text: #d8f3e2;
+  --os-body: #a9c9b6;
+  --os-muted: #7d9a88;
+  --os-faint: #5b7263;
 }
 
-/* THEME: AMBER CRT 1984 */
 [data-theme="amber"] {
-  --os-bg: #0a0702;
-  --os-surface: #140e04;
-  --os-surface-2: #241707;
-  --os-surface-3: #38240b;
-
-  --os-border: #4d330f;
-  --os-border-strong: #ffb000;
-  --os-border-ink: #ffb000;
-  --os-accent: #ffb000;
-  --os-accent-fg: #000000;
-
-  --os-text: #ffb000;
-  --os-body: #ffd988;
-  --os-muted: #aa7a1a;
-  --os-faint: #66460a;
-
-  --os-shadow: 4px 4px 0px #ffb000;
-  --os-shadow-sm: 2px 2px 0px #ffb000;
+  --os-bg: #12100a;
+  --os-surface: #1b1810;
+  --os-surface-2: #16130c;
+  --os-surface-3: #241f14;
+  --os-border: #453c26;
+  --os-border-strong: #5d5134;
+  --os-border-ink: #f2e6c8;
+  --os-accent: #f5b942;
+  --os-accent-fg: #12100a;
+  --os-text: #f2e6c8;
+  --os-body: #cbbfa2;
+  --os-muted: #a1937a;
+  --os-faint: #75694f;
 }
 
-/* THEME: NEO ACID */
 [data-theme="acid"] {
-  --os-bg: #080905;
-  --os-surface: #111409;
-  --os-surface-2: #1e240e;
-  --os-surface-3: #2d3814;
-
-  --os-border: #42521a;
-  --os-border-strong: #e2f80d;
-  --os-border-ink: #e2f80d;
-  --os-accent: #e2f80d;
-  --os-accent-fg: #000000;
-
-  --os-text: #f4ff61;
-  --os-body: #e0ebb5;
-  --os-muted: #95a34a;
-  --os-faint: #545e22;
-
-  --os-shadow: 4px 4px 0px #e2f80d;
-  --os-shadow-sm: 2px 2px 0px #e2f80d;
+  --os-bg: #0f120b;
+  --os-surface: #171b10;
+  --os-surface-2: #131709;
+  --os-surface-3: #1f2615;
+  --os-border: #3d4a28;
+  --os-border-strong: #536438;
+  --os-border-ink: #edf5d2;
+  --os-accent: #d5e64c;
+  --os-accent-fg: #0f120b;
+  --os-text: #edf5d2;
+  --os-body: #bcc9a3;
+  --os-muted: #8d9a78;
+  --os-faint: #64705a;
 }
 
-/* THEME: COBALT SYS */
 [data-theme="cobalt"] {
-  --os-bg: #030814;
-  --os-surface: #071228;
-  --os-surface-2: #0e2247;
-  --os-surface-3: #153369;
-
-  --os-border: #1a4175;
-  --os-border-strong: #00d2ff;
-  --os-border-ink: #00d2ff;
-  --os-accent: #00d2ff;
-  --os-accent-fg: #000000;
-
-  --os-text: #00d2ff;
-  --os-body: #a8e8ff;
-  --os-muted: #4e8fae;
-  --os-faint: #254d68;
-
-  --os-shadow: 4px 4px 0px #00d2ff;
-  --os-shadow-sm: 2px 2px 0px #00d2ff;
+  --os-bg: #0c1119;
+  --os-surface: #141b26;
+  --os-surface-2: #101620;
+  --os-surface-3: #1b2432;
+  --os-border: #2c3a4e;
+  --os-border-strong: #3e5069;
+  --os-border-ink: #dce7f5;
+  --os-accent: #7cc4ff;
+  --os-accent-fg: #0c1119;
+  --os-text: #dce7f5;
+  --os-body: #b3c2d4;
+  --os-muted: #8697ab;
+  --os-faint: #62717f;
 }
 
-/* STRICT 100% MONOSPACE ENFORCEMENT ON ALL ELEMENTS */
+
+/* ------------------------------------------------------------------
+   BASE
+   ------------------------------------------------------------------ */
 *,
 *::before,
-*::after,
-html,
-body,
-button,
-input,
-textarea,
-select,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
-a,
-div,
-pre,
-code,
-kbd,
-table,
-th,
-td,
-nav,
-header,
-main,
-aside,
-section,
-article {
-  font-family: var(--font-mono) !important;
+*::after {
   box-sizing: border-box;
-}
-
-/* DISPLAY / HEADER TYPE — Instrument Serif.
-   Exempts elements explicitly marked .font-display from the strict
-   monospace enforcement above (higher specificity beats the `*` rule). */
-.font-display {
-  font-family: var(--font-display) !important;
-}
-
-/* SUBHEADER TYPE — Instrument Sans.
-   Same exemption so `font-sans` elements render in sans instead of mono. */
-.font-sans {
-  font-family: var(--font-sans) !important;
-}
-
-/* Size compensation — Instrument Serif has a smaller x-height than
-   DM Mono / Instrument Sans, so nudge common serif heading sizes up
-   so they read balanced next to the mono body text. */
-.font-display.text-xs {
-  font-size: 0.875rem;
-}
-.font-display.text-sm {
-  font-size: 1.05rem;
-}
-.font-display.text-base {
-  font-size: 1.25rem;
-}
-.font-display.text-xl {
-  font-size: 1.5rem;
 }
 
 html,
 body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
   background: var(--os-bg);
   color: var(--os-text);
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   transition: background-color 0.2s ease, color 0.2s ease;
-  overscroll-behavior: none;
 }
 
-/* ------------------------------------------------------------------
-   CONSISTENT BRUTALIST UI TOKENS
-   ------------------------------------------------------------------ */
-
-/* Base Panel */
-.os-panel {
-  border: 2px solid var(--os-border-strong);
-  background: var(--os-surface);
-  box-shadow: var(--os-shadow-sm);
-  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+body {
+  overflow-x: hidden;
 }
 
-.os-panel:hover {
-  border-color: var(--os-border-ink);
-}
-
-.os-panel-dim {
-  border: 1px solid var(--os-border);
-  background: var(--os-surface-2);
-}
-
-.os-panel-strong {
-  border: 2px solid var(--os-border-ink);
-  background: var(--os-surface-3);
-  box-shadow: var(--os-shadow);
-}
-
-/* Labels and Stamps */
-.os-kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--os-muted);
-  display: block;
-}
-
-.os-badge-stamp {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 2.5px 7px;
-  border: 1px solid var(--os-border-strong);
-  background: var(--os-surface-2);
-  color: var(--os-text);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  text-transform: uppercase;
-}
-
-/* Titles - All Monospace With Consistent Geometry */
-.os-title {
-  font-family: var(--font-display) !important;
-  letter-spacing: 0.02em;
-  color: var(--os-text);
-  font-size: 1.4rem;
-  line-height: 1.25;
-  font-weight: 800;
-  text-wrap: balance;
-}
-
-.os-title-lg {
-  font-family: var(--font-display) !important;
-  letter-spacing: 0.02em;
-  color: var(--os-text);
-  font-size: 1.75rem;
-  line-height: 1.18;
-  font-weight: 800;
-  text-wrap: balance;
-}
-
-.os-title-xl {
-  font-family: var(--font-display) !important;
-  letter-spacing: 0.02em;
-  color: var(--os-text);
-  font-size: 2.4rem;
-  line-height: 1.12;
-  font-weight: 800;
-  text-wrap: balance;
-}
-
-.os-hero {
-  font-family: var(--font-display) !important;
-  letter-spacing: -0.01em;
-  color: var(--os-text);
-  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
-  line-height: 1.04;
-  font-weight: 800;
-  text-wrap: balance;
-}
-
-/* Body */
-.os-body {
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--os-body);
-  text-wrap: pretty;
-}
-
-.os-body-lg {
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--os-body);
-  text-wrap: pretty;
-}
-
-.os-body-sm {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--os-body);
-}
-
-.os-lead {
-  font-family: var(--font-sans) !important;
-  font-size: 15.5px;
-  line-height: 1.55;
-  color: var(--os-text);
-  font-weight: 600;
-}
-
-.os-meta {
-  font-size: 12.5px;
-  color: var(--os-muted);
-}
-
-.os-meta-faint {
-  font-size: 11px;
-  color: var(--os-faint);
-}
-
-/* Chips & Tags */
-.os-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--os-text);
-  border: 1px solid var(--os-border-strong);
-  background: var(--os-surface-2);
-  padding: 4px 9px;
-  line-height: 1.2;
-  transition: border-color 0.1s ease, background-color 0.1s ease;
-  text-transform: uppercase;
-}
-
-.os-chip:hover {
-  border-color: var(--os-border-ink);
-  background: var(--os-surface-3);
-}
-
-.os-chip-on {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  border: 1px solid var(--os-border-ink);
-  background: var(--os-accent);
-  color: var(--os-accent-fg);
-  padding: 4px 9px;
-  line-height: 1.2;
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.7);
-  text-transform: uppercase;
-}
-
-/* Buttons */
-.os-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-weight: 800;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 2px solid var(--os-border-ink);
-  background: var(--os-accent);
-  color: var(--os-accent-fg);
-  padding: 9px 16px;
-  cursor: pointer;
-  line-height: 1.2;
-  box-shadow: var(--os-shadow-sm);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.os-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--os-shadow);
-}
-
-.os-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px transparent;
-}
-
-.os-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 1px solid var(--os-border-strong);
-  background: var(--os-surface);
-  color: var(--os-text);
-  padding: 8px 14px;
-  cursor: pointer;
-  line-height: 1.2;
-  transition: border-color 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
-}
-
-.os-btn-ghost:hover {
-  border-color: var(--os-border-ink);
-  background: var(--os-surface-3);
-  color: var(--os-text);
-  box-shadow: var(--os-shadow-sm);
-}
-
-.os-btn-ghost:active {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-
-.os-rule {
-  border: none;
-  border-top: 1px solid var(--os-border);
-  margin: 0;
-}
-
-.os-stat {
-  text-transform: uppercase;
-  font-weight: 800;
-  font-size: 2.2rem;
-  line-height: 1;
-  color: var(--os-text);
-  letter-spacing: 0.02em;
-}
-
-.os-stat-label {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--os-muted);
-}
-
-.os-input {
-  background: transparent;
-  color: var(--os-text);
-  border: none;
-  outline: none;
-  font-size: 14px;
-}
-
-/* Force Sharp Corners */
-button,
-input,
-textarea,
-select,
-nav,
-header,
-main,
-aside,
-section,
-article,
-div,
-span,
-.os-panel,
-.os-panel-dim,
-.os-panel-strong,
-.os-chip,
-.os-chip-on,
-.os-btn,
-.os-btn-ghost {
-  border-radius: 0 !important;
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
 }
 
 ::selection {
@@ -491,47 +146,364 @@ span,
   color: var(--os-accent-fg);
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* ------------------------------------------------------------------
+   TYPOGRAPHY ROLES
+   ------------------------------------------------------------------ */
+.display-hero {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.6vw, 3.15rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  color: var(--os-text);
+  text-wrap: balance;
 }
-::-webkit-scrollbar-track {
+
+.display-xl {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--os-text);
+  text-wrap: balance;
+}
+
+.display-lg {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--os-text);
+  text-wrap: balance;
+}
+
+.display-md {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--os-text);
+}
+
+/* Editorial accent — use sparingly, one per section at most. */
+.serif-accent {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  color: var(--os-text);
+}
+
+.serif-accent em,
+.serif-accent i {
+  font-style: italic;
+}
+
+/* Technical metadata. Mono + uppercase lives here and nowhere else. */
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--os-muted);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--os-muted);
+}
+
+.meta-strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--os-text);
+}
+
+.body-copy {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--os-body);
+  text-wrap: pretty;
+}
+
+.body-copy-lg {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--os-body);
+  text-wrap: pretty;
+}
+
+.lede {
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--os-text);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------
+   SURFACES
+   ------------------------------------------------------------------ */
+.panel {
+  border: 1px solid var(--os-border);
+  background: var(--os-surface);
+}
+
+.panel-quiet {
+  border: 1px solid var(--os-border);
+  background: var(--os-surface-2);
+}
+
+.panel-hover {
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.panel-hover:hover {
+  border-color: var(--os-border-strong);
+  background: var(--os-surface-3);
+}
+
+.rule {
+  border: none;
+  border-top: 1px solid var(--os-border);
+  margin: 0;
+}
+
+.rule-ink {
+  border: none;
+  border-top: 1px solid var(--os-border-strong);
+  margin: 0;
+}
+
+/* Hard shadow is an accent, not a default. */
+.shadow-hard {
+  box-shadow: var(--os-shadow-hard);
+}
+
+/* ------------------------------------------------------------------
+   CONTROLS
+   ------------------------------------------------------------------ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--os-body);
+  border: 1px solid var(--os-border);
+  background: transparent;
+  padding: 4px 8px;
+  transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.chip:hover {
+  color: var(--os-text);
+  border-color: var(--os-border-strong);
+}
+
+.chip-on,
+.chip[aria-pressed="true"] {
+  color: var(--os-accent-fg);
+  background: var(--os-accent);
+  border-color: var(--os-accent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 8px 14px;
+  color: var(--os-accent-fg);
+  background: var(--os-accent);
+  border: 1px solid var(--os-accent);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.btn:hover {
+  background: var(--os-text);
+  border-color: var(--os-text);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 8px 14px;
+  color: var(--os-text);
+  background: transparent;
+  border: 1px solid var(--os-border);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--os-border-strong);
+  background: var(--os-surface-3);
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--os-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.12s ease;
+}
+
+.btn-quiet:hover {
+  color: var(--os-text);
+}
+
+.link-underline {
+  color: var(--os-text);
+  text-decoration: underline;
+  text-decoration-color: var(--os-border-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.12s ease, color 0.12s ease;
+}
+
+.link-underline:hover {
+  text-decoration-color: var(--os-accent);
+  color: var(--os-accent);
+}
+
+.input {
+  width: 100%;
+  background: transparent;
+  color: var(--os-text);
+  border: none;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+/* Row that behaves like a table entry. */
+.row-link {
+  display: grid;
+  gap: 2px;
+  padding: 14px 4px;
+  border-top: 1px solid var(--os-border);
+  transition: background-color 0.12s ease, padding-left 0.12s ease;
+}
+
+.row-link:hover {
+  background: var(--os-surface-2);
+  padding-left: 8px;
+}
+
+/* ------------------------------------------------------------------
+   OS SHELL UTILITIES
+   ------------------------------------------------------------------ */
+.os-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--os-bg);
-  border-left: 1px solid var(--os-border);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--os-border-strong);
-  border: 1px solid var(--os-bg);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--os-border-ink);
 }
 
-/* Wallpapers */
-.wallpaper-grid {
-  background-color: var(--os-bg);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+.no-radius {
+  border-radius: 0;
 }
 
-.wallpaper-dots {
-  background-color: var(--os-bg);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
-}
+/* ------------------------------------------------------------------
+   LEGACY NAMES — kept so older window chrome keeps the new look
+   ------------------------------------------------------------------ */
+.os-panel { border: 1px solid var(--os-border); background: var(--os-surface); }
+.os-panel-dim { border: 1px solid var(--os-border); background: var(--os-surface-2); }
+.os-panel-strong { border: 1px solid var(--os-border-strong); background: var(--os-surface-3); }
+.os-kicker { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--os-muted); }
+.os-badge-stamp { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--os-border); color: var(--os-muted); }
+.os-title { font-family: var(--font-sans); font-weight: 600; font-size: 1.35rem; line-height: 1.22; letter-spacing: -0.02em; color: var(--os-text); }
+.os-title-lg { font-family: var(--font-sans); font-weight: 600; font-size: clamp(1.65rem, 2.4vw, 2.2rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--os-text); }
+.os-title-xl { font-family: var(--font-sans); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3.15rem); line-height: 1.03; letter-spacing: -0.035em; color: var(--os-text); }
+.os-hero { font-family: var(--font-sans); font-weight: 600; font-size: clamp(2rem, 3.6vw, 3.15rem); line-height: 1.03; letter-spacing: -0.035em; color: var(--os-text); }
+.os-body { font-size: 14.5px; line-height: 1.7; color: var(--os-body); }
+.os-body-lg { font-size: 16px; line-height: 1.65; color: var(--os-body); }
+.os-body-sm { font-size: 13px; line-height: 1.55; color: var(--os-body); }
+.os-lead { font-size: 16.5px; line-height: 1.55; color: var(--os-text); }
+.os-meta { font-family: var(--font-mono); font-size: 11px; color: var(--os-muted); }
+.os-meta-faint { font-family: var(--font-mono); font-size: 10px; color: var(--os-faint); }
+.os-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--os-body); border: 1px solid var(--os-border); padding: 4px 8px; line-height: 1.2; }
+.os-chip:hover { color: var(--os-text); border-color: var(--os-border-strong); }
+.os-chip-on { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--os-accent-fg); background: var(--os-accent); border: 1px solid var(--os-accent); padding: 4px 8px; line-height: 1.2; }
+.os-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-sans); font-weight: 500; font-size: 13px; padding: 8px 14px; color: var(--os-accent-fg); background: var(--os-accent); border: 1px solid var(--os-accent); cursor: pointer; }
+.os-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-sans); font-weight: 500; font-size: 13px; padding: 8px 14px; color: var(--os-text); background: transparent; border: 1px solid var(--os-border); cursor: pointer; }
+.os-btn-ghost:hover { border-color: var(--os-border-strong); background: var(--os-surface-3); }
+.os-rule { border: none; border-top: 1px solid var(--os-border); margin: 0; }
+.os-stat { font-family: var(--font-sans); font-weight: 600; font-size: 1.9rem; line-height: 1; letter-spacing: -0.03em; color: var(--os-text); font-variant-numeric: tabular-nums; }
+.os-stat-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--os-muted); }
+.os-input { background: transparent; color: var(--os-text); border: none; outline: none; font-size: 14px; }
 
+/* ------------------------------------------------------------------
+   WALLPAPERS — quiet and engineered
+   ------------------------------------------------------------------ */
+.wallpaper-graphite,
+.wallpaper-grid,
+.wallpaper-dots,
 .wallpaper-solid {
   background-color: var(--os-bg);
 }
 
+.wallpaper-graphite {
+  background-image: radial-gradient(rgba(233, 231, 226, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.wallpaper-grid {
+  background-image:
+    linear-gradient(rgba(233, 231, 226, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 231, 226, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.wallpaper-dots {
+  background-image: radial-gradient(rgba(213, 230, 76, 0.16) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
 .window-active {
-  border-color: var(--os-border-ink) !important;
+  border-color: var(--os-border-strong) !important;
   box-shadow: var(--os-shadow) !important;
 }
 
+/* ------------------------------------------------------------------
+   MISC
+   ------------------------------------------------------------------ */
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
@@ -541,25 +513,21 @@ span,
   animation: blink 0.9s step-end infinite;
 }
 
-/* Equalizer mini animation */
-@keyframes eq1 {
-  0%, 100% { height: 3px; }
-  50% { height: 12px; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
-@keyframes eq2 {
-  0%, 100% { height: 10px; }
-  50% { height: 4px; }
+::-webkit-scrollbar-track {
+  background: transparent;
 }
-@keyframes eq3 {
-  0%, 100% { height: 6px; }
-  50% { height: 14px; }
+::-webkit-scrollbar-thumb {
+  background: var(--os-border);
+  border: 3px solid var(--os-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--os-border-strong);
 }
 
-.eq-bar-1 { animation: eq1 0.6s ease-in-out infinite; }
-.eq-bar-2 { animation: eq2 0.45s ease-in-out infinite; }
-.eq-bar-3 { animation: eq3 0.75s ease-in-out infinite; }
-
-/* Hide scrollbars utility */
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
@@ -570,7 +538,6 @@ span,
   scrollbar-width: none !important;
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -583,10 +550,8 @@ span,
 }
 
 /* ------------------------------------------------------------------
-   ACCESSIBILITY — VISIBLE FOCUS & TOUCH
-   Theme-aware focus indicator for all keyboard-interactive elements.
+   ACCESSIBILITY
    ------------------------------------------------------------------ */
-.touchable,
 button,
 a,
 input,
@@ -598,15 +563,11 @@ select,
   touch-action: manipulation;
 }
 
-/* Reliable keyboard focus ring across every theme (incl. ink/accent).
-   Tailwind's `outline-none` is overridden here so focus is never lost. */
 :focus-visible {
   outline: 2px solid var(--os-accent) !important;
   outline-offset: 2px;
 }
 
-/* Skip-link: keep it built-in styling but outset so keyboard users can
-   jump straight past the chrome. */
 .skip-link {
   position: fixed;
   left: 12px;
@@ -615,16 +576,51 @@ select,
   padding: 8px 14px;
   background: var(--os-accent);
   color: var(--os-accent-fg);
-  font-family: var(--font-mono);
-  font-weight: 800;
-  font-size: 12px;
-  text-transform: uppercase;
-  border: 2px solid var(--os-border-ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  border: 1px solid var(--os-accent);
   transform: translateY(-200%);
   transition: transform 0.12s ease;
 }
 .skip-link:focus-visible {
   transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------
+   PRINT — /resume should print like a document
+   ------------------------------------------------------------------ */
+@media print {
+  :root {
+    --os-bg: #ffffff;
+    --os-surface: #ffffff;
+    --os-surface-2: #ffffff;
+    --os-surface-3: #ffffff;
+    --os-border: #d4d4d4;
+    --os-border-strong: #b0b0b0;
+    --os-border-ink: #111111;
+    --os-text: #111111;
+    --os-body: #333333;
+    --os-muted: #555555;
+    --os-faint: #777777;
+    --os-accent: #111111;
+    --os-accent-fg: #ffffff;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
 }
 
 /* Hide Next.js dev overlay */

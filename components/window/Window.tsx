@@ -2,23 +2,18 @@
 
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
+import { Minus, Square, X } from "lucide-react";
 import type { WindowState } from "@/lib/os-context";
 import { useOS } from "@/lib/os-context";
 import { appComponents } from "@/lib/apps";
-import WindowHeader from "./WindowHeader";
 
 interface Props {
   win: WindowState;
 }
 
 export default function Window({ win }: Props) {
-  const {
-    activeWindowId,
-    focusWindow,
-    moveWindow,
-    isMobile,
-    settings,
-  } = useOS();
+  const { activeWindowId, focusWindow, moveWindow, minimizeWindow, toggleMaximize, closeWindow, isMobile, settings } =
+    useOS();
   const [dragging, setDragging] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
   const active = activeWindowId === win.id;
@@ -35,46 +30,38 @@ export default function Window({ win }: Props) {
     const target = e.target as HTMLElement;
     if (!target.closest("[data-drag-handle]")) return;
     setDragging(true);
-    dragOffset.current = {
-      x: e.clientX - win.x,
-      y: e.clientY - win.y,
-    };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    dragOffset.current = { x: e.clientX - win.x, y: e.clientY - win.y };
+    target.setPointerCapture(e.pointerId);
   }
 
   function onPointerMove(e: React.PointerEvent) {
     if (!dragging) return;
-    const x = Math.max(0, e.clientX - dragOffset.current.x);
-    const y = Math.max(0, e.clientY - dragOffset.current.y);
-    moveWindow(win.id, x, y);
+    moveWindow(
+      win.id,
+      Math.max(0, e.clientX - dragOffset.current.x),
+      Math.max(0, e.clientY - dragOffset.current.y)
+    );
   }
 
   function onPointerUp() {
     setDragging(false);
   }
 
-  const style: React.CSSProperties = {
-    zIndex: win.z,
-  };
-
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{
-        opacity: win.minimized ? 0 : 1,
-        scale: win.minimized ? 0.96 : 1,
-      }}
+      initial={{ opacity: 0, scale: 0.99 }}
+      animate={{ opacity: win.minimized ? 0 : 1, scale: win.minimized ? 0.98 : 1 }}
       transition={{ duration, ease: "easeOut" }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      className={`absolute flex flex-col overflow-hidden border bg-[var(--os-surface)] transition-all ${
+      className={`absolute flex flex-col overflow-hidden border bg-[var(--os-surface)] ${
         active
-          ? "border-[var(--os-border-ink)] shadow-[var(--os-shadow)]"
-          : "border-[var(--os-border-strong)] shadow-[var(--os-shadow-black)]"
+          ? "border-[var(--os-border-strong)] shadow-[var(--os-shadow)]"
+          : "border-[var(--os-border)]"
       } ${win.minimized ? "pointer-events-none" : "pointer-events-auto"}`}
       style={{
-        ...style,
+        zIndex: win.z,
         left: isMobile || win.maximized ? 0 : win.x,
         top: isMobile || win.maximized ? 0 : win.y,
         width: isMobile || win.maximized ? "100%" : win.width,
@@ -84,27 +71,68 @@ export default function Window({ win }: Props) {
       aria-label={win.title}
       aria-hidden={win.minimized}
     >
-      {/* Titlebar with Drag Handle */}
-      <div data-drag-handle className="cursor-grab active:cursor-grabbing shrink-0">
-        <WindowHeader id={win.id} pid={win.pid} title={win.title} active={active} />
+      <div
+        data-drag-handle
+        className={`flex h-9 shrink-0 cursor-grab items-center justify-between gap-3 border-b px-3 active:cursor-grabbing ${
+          active
+            ? "border-[var(--os-border)] bg-[var(--os-surface-2)]"
+            : "border-[var(--os-border)] bg-[var(--os-surface)]"
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 ${
+              active ? "bg-[var(--os-accent)]" : "bg-[var(--os-faint)]"
+            }`}
+          />
+          <span
+            className={`truncate text-[12.5px] ${
+              active ? "text-[var(--os-text)]" : "text-[var(--os-muted)]"
+            }`}
+          >
+            {win.title}
+          </span>
+          <span className="meta hidden shrink-0 text-[10px] text-[var(--os-faint)] sm:inline">
+            {win.pid}
+          </span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              minimizeWindow(win.id);
+            }}
+            aria-label="Minimise"
+            className="grid h-7 w-7 place-items-center text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-3)] hover:text-[var(--os-text)]"
+          >
+            <Minus size={13} />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMaximize(win.id);
+            }}
+            aria-label="Maximise"
+            className="grid h-7 w-7 place-items-center text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-3)] hover:text-[var(--os-text)]"
+          >
+            <Square size={11} />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              closeWindow(win.id);
+            }}
+            aria-label="Close"
+            className="grid h-7 w-7 place-items-center text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-3)] hover:text-[var(--os-text)]"
+          >
+            <X size={14} />
+          </button>
+        </div>
       </div>
 
-      {/* Main Window Application Content */}
-      <div className="min-h-0 flex-1 overflow-auto bg-[var(--os-bg)] text-[var(--os-text)] relative select-text">
+      <div className="relative min-h-0 flex-1 select-text overflow-auto bg-[var(--os-bg)] text-[var(--os-text)]">
         <AppComponent />
-      </div>
-
-      {/* Brutalist Status Strip */}
-      <div className="flex h-6 items-center justify-between border-t border-[var(--os-border)] bg-[var(--os-surface-2)] px-3 font-mono text-[10px] text-[var(--os-muted)] select-none shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 bg-[var(--os-accent)] inline-block" />
-          <span className="font-bold text-[var(--os-text)]">STATUS::READY</span>
-          <span className="hidden sm:inline text-[var(--os-faint)]">| THREAD: MAIN_0</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline">MEM: ~42MB</span>
-          <span>{win.maximized ? "MAXIMIZED" : `${Math.round(win.width)}×${Math.round(win.height)}`}</span>
-        </div>
       </div>
     </motion.div>
   );

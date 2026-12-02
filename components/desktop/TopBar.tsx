@@ -1,38 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  Wifi,
-  Battery,
-  Palette,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { Palette, Volume2, VolumeX } from "lucide-react";
 import { useOS, type OSTheme } from "@/lib/os-context";
 import { profile } from "@/lib/data";
-import { soundFX } from "@/lib/sound-fx";
 
-const THEMES: { id: OSTheme; label: string; bg: string; border: string }[] = [
-  { id: "mono", label: "RAW MONO", bg: "#ffffff", border: "#333333" },
-  { id: "matrix", label: "MATRIX", bg: "#00ff66", border: "#00ff66" },
-  { id: "amber", label: "AMBER 1984", bg: "#ffb000", border: "#ffb000" },
-  { id: "acid", label: "NEO ACID", bg: "#e2f80d", border: "#e2f80d" },
-  { id: "cobalt", label: "COBALT SYS", bg: "#00d2ff", border: "#00d2ff" },
+const THEMES: { id: OSTheme; label: string; swatch: string }[] = [
+  { id: "mono", label: "Studio", swatch: "#d5e64c" },
+  { id: "matrix", label: "Terminal green", swatch: "#6ee7a0" },
+  { id: "amber", label: "Amber CRT", swatch: "#f5b942" },
+  { id: "acid", label: "Acid", swatch: "#d5e64c" },
+  { id: "cobalt", label: "Cobalt", swatch: "#7cc4ff" },
 ];
 
 export default function TopBar() {
-  const {
-    openApp,
-    settings,
-    updateSettings,
-    toggleSound,
-  } = useOS();
-
+  const { openApp, settings, updateSettings, toggleSound } = useOS();
   const [time, setTime] = useState("");
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     const update = () =>
@@ -40,101 +26,83 @@ export default function TopBar() {
         new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
-          second: "2-digit",
         })
       );
     update();
-    const id = setInterval(update, 1000);
+    const id = setInterval(update, 30000);
     return () => clearInterval(id);
   }, []);
 
   return (
     <header
-      className="relative z-50 flex h-11 sm:h-12 shrink-0 items-center justify-between border-b-2 border-[var(--os-border-strong)] bg-[var(--os-bg)] px-3 sm:px-5 select-none font-mono text-xs text-[var(--os-text)]"
+      className="relative z-50 flex h-11 shrink-0 items-center justify-between border-b border-[var(--os-border)] bg-[var(--os-bg)] pl-4 pr-2"
       suppressHydrationWarning
     >
-      {/* Left Menu & System Identity */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 px-2.5 py-1 border border-[var(--os-border-strong)] bg-[var(--os-surface-2)] text-[var(--os-text)] select-none">
-          {!logoError && profile.osLogo ? (
-            <div className="relative h-4 w-4 shrink-0 overflow-hidden">
-              <Image
-                src={profile.osLogo}
-                alt="centrinOS logo"
-                fill
-                sizes="16px"
-                className="object-contain"
-                onError={() => setLogoError(true)}
-              />
-            </div>
-          ) : (
-            <span className="font-bold">■</span>
-          )}
-          <span className="font-bold tracking-wider font-display text-xs sm:text-base">
-            CENTRinOS
-          </span>
-          <span className="text-[10px] text-[var(--os-muted)] hidden sm:inline">v2.6</span>
-        </div>
-      </div>
-
-      {/* Center: True-Center Clock */}
-      <button
-        onClick={() => openApp("settings")}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2 sm:px-2.5 py-1 font-bold text-[var(--os-text)] border border-[var(--os-border-strong)] bg-[var(--os-surface)] hover:border-[var(--os-border-ink)] transition-colors cursor-pointer"
-        aria-label="Clock and settings"
-        suppressHydrationWarning
-      >
-        {time || "--:--:--"}
-      </button>
-
-      {/* Right: Sound, Theme & Network */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Sound FX & Equalizer Toggle */}
+      <div className="flex items-center gap-4">
         <button
-          onClick={toggleSound}
-          className={`flex items-center gap-1.5 px-2 py-1 border transition-colors cursor-pointer ${
-            settings.soundEnabled
-              ? "border-[var(--os-border-ink)] bg-[var(--os-surface-2)] text-[var(--os-text)]"
-              : "border-[var(--os-border)] bg-[var(--os-surface)] text-[var(--os-muted)]"
-          }`}
-          title={settings.soundEnabled ? "Audio FX Active (Click to Mute)" : "Audio FX Muted (Click to Enable)"}
+          onClick={() => openApp("home")}
+          className="flex items-baseline gap-2 text-[14px] font-medium tracking-[-0.01em] text-[var(--os-text)]"
         >
-          {settings.soundEnabled ? (
-            <>
-              <Volume2 size={13} className="text-[var(--os-accent)]" />
-              <div className="hidden sm:flex items-end gap-0.5 h-3">
-                <span className="w-0.5 bg-[var(--os-accent)] eq-bar-1" />
-                <span className="w-0.5 bg-[var(--os-accent)] eq-bar-2" />
-                <span className="w-0.5 bg-[var(--os-accent)] eq-bar-3" />
-              </div>
-            </>
-          ) : (
-            <>
-              <VolumeX size={13} />
-              <span className="text-[10px] hidden sm:inline">MUTED</span>
-            </>
-          )}
+          {profile.shortName}
+          <span className="meta hidden text-[var(--os-faint)] sm:inline">
+            workspace
+          </span>
         </button>
 
-        {/* Theme Quick Selector */}
+        <nav className="hidden items-center gap-1 md:flex">
+          <Link
+            href="/"
+            className="px-2 py-1 text-[12.5px] text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          >
+            Site
+          </Link>
+          <Link
+            href="/#work"
+            className="px-2 py-1 text-[12.5px] text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          >
+            Work
+          </Link>
+          <Link
+            href="/resume"
+            className="px-2 py-1 text-[12.5px] text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          >
+            Résumé
+          </Link>
+          <a
+            href={profile.emailUrl}
+            className="px-2 py-1 text-[12.5px] text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          >
+            Email
+          </a>
+        </nav>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button
+          onClick={toggleSound}
+          className="grid h-8 w-8 place-items-center text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          title={
+            settings.soundEnabled
+              ? "Mute interface sound"
+              : "Enable interface sound"
+          }
+          aria-label="Toggle interface sound"
+        >
+          {settings.soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        </button>
+
         <div className="relative">
           <button
-            onClick={() => {
-              soundFX.playClick(0.9);
-              setThemeMenuOpen((v) => !v);
-            }}
-            className="flex items-center gap-1.5 px-2 py-1 border border-[var(--os-border)] bg-[var(--os-surface)] hover:border-[var(--os-border-strong)] transition-colors cursor-pointer"
-            title="Switch OS Theme"
-            aria-label="Switch OS Theme"
+            onClick={() => setThemeMenuOpen((v) => !v)}
+            className="grid h-8 w-8 place-items-center text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+            title="Theme"
+            aria-label="Choose theme"
           >
-            <Palette size={13} />
-            <span className="hidden sm:inline text-[11px] font-bold uppercase">
-              {settings.theme}
-            </span>
+            <Palette size={14} />
           </button>
 
           <AnimatePresence>
-            {themeMenuOpen && (
+            {themeMenuOpen ? (
               <>
                 <div
                   className="fixed inset-0 z-40"
@@ -144,48 +112,44 @@ export default function TopBar() {
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  className="absolute right-0 top-8 z-50 w-44 border-2 border-[var(--os-border-strong)] bg-[var(--os-surface)] p-1 shadow-[var(--os-shadow)]"
+                  transition={{ duration: 0.08 }}
+                  className="absolute right-0 top-9 z-50 w-48 border border-[var(--os-border)] bg-[var(--os-surface)] p-1 shadow-[var(--os-shadow)]"
                 >
-                  <div className="px-2 py-1 text-[10px] font-bold text-[var(--os-muted)] border-b border-[var(--os-border)] mb-1">
-                    SELECT OS THEME
-                  </div>
-                  {THEMES.map((th) => (
+                  <p className="kicker px-2 py-1.5">Theme</p>
+                  {THEMES.map((theme) => (
                     <button
-                      key={th.id}
+                      key={theme.id}
                       onClick={() => {
-                        updateSettings({ theme: th.id });
+                        updateSettings({ theme: theme.id });
                         setThemeMenuOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
-                        settings.theme === th.id
-                          ? "bg-[var(--os-surface-3)] font-bold text-[var(--os-text)] border-l-2 border-[var(--os-border-ink)]"
-                          : "text-[var(--os-body)] hover:bg-[var(--os-surface-2)]"
+                      className={`flex w-full items-center justify-between px-2 py-1.5 text-left text-[12.5px] transition-colors ${
+                        settings.theme === theme.id
+                          ? "text-[var(--os-text)]"
+                          : "text-[var(--os-muted)] hover:bg-[var(--os-surface-2)] hover:text-[var(--os-text)]"
                       }`}
                     >
-                      <span>{th.label}</span>
+                      {theme.label}
                       <span
-                        className="h-2 w-2 border border-white/40"
-                        style={{ backgroundColor: th.bg }}
+                        className="h-2.5 w-2.5"
+                        style={{ backgroundColor: theme.swatch }}
                       />
                     </button>
                   ))}
                 </motion.div>
               </>
-            )}
+            ) : null}
           </AnimatePresence>
         </div>
 
-        {/* System status stamps */}
-        <div className="hidden sm:flex items-center gap-2 text-[11px] text-[var(--os-muted)]">
-          <span className="flex items-center gap-1 text-[var(--os-text)]">
-            <Wifi size={13} />
-            <span className="text-[10px] font-bold">ONLINE</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <Battery size={13} />
-            <span className="text-[10px]">100%</span>
-          </span>
-        </div>
+        <button
+          onClick={() => openApp("settings")}
+          className="meta px-2 py-1 text-[var(--os-muted)] transition-colors hover:text-[var(--os-text)]"
+          suppressHydrationWarning
+          aria-label="Open settings"
+        >
+          {time || "--:--"}
+        </button>
       </div>
     </header>
   );

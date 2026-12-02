@@ -1,298 +1,358 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  archive,
+  experience,
+  laboratory,
+  profile,
+  projectBySlug,
+  projects,
+  selectedWork,
+  skills,
+  videoWorks,
+} from "@/lib/data";
 import { useOS, type OSTheme } from "@/lib/os-context";
-import { profile, projects, videoWorks } from "@/lib/data";
-import { soundFX } from "@/lib/sound-fx";
 
 interface Line {
+  kind: "input" | "output" | "muted";
   text: string;
-  type: "input" | "output" | "error" | "accent" | "ascii";
 }
 
-const NEOFETCH = `
-        ███████╗ ██████╗ ██╗      galen@centrinos-ws
-        ██╔════╝██╔═══██╗██║      -------------------
-        █████╗  ██║   ██║██║      OS         : centrinos Linux x86_64
-        ██╔══╝  ██║   ██║██║      Kernel     : 6.12-centrinos-rt
-        ██║     ╚██████╔╝██║      Host       : Universitas Brawijaya
-        ╚═╝      ╚═════╝ ╚═╝      Uptime     : 1042 days (Undergraduate)
-                                  Shell      : centrinos-sh v2.6.0
-                                  Terminal   : /dev/pts/0 (Brutalist GUI)
-                                  CPU        : Data Science & ML Engine
-                                  GPU        : PyTorch / BERT / YOLO
-                                  Memory     : 16384 MB / 16384 MB OK
-                                  Status     : ${profile.status}
-                                  Projects   : ${projects.length} Projects
-                                  Videos     : ${videoWorks.length} Productions
-                                  Contact    : ${profile.email}
-                                  GitHub     : ${profile.githubUrl}`;
+const BANNER: Line[] = [
+  { kind: "muted", text: "centrinOS shell — type `help` for commands." },
+];
+
+const COMMANDS = [
+  "help",
+  "ls",
+  "cat <project>",
+  "open <app>",
+  "work",
+  "lab",
+  "videos",
+  "skills",
+  "experience",
+  "now",
+  "whoami",
+  "contact",
+  "theme <studio|green|amber|acid|cobalt>",
+  "site",
+  "clear",
+];
+
+const APP_IDS = [
+  "home",
+  "about",
+  "projects",
+  "videos",
+  "experience",
+  "skills",
+  "contact",
+  "files",
+  "monitor",
+  "settings",
+] as const;
 
 export default function TerminalApp() {
-  const { openApp, updateSettings, toggleSound, settings } = useOS();
-  const [lines, setLines] = useState<Line[]>([
-    { text: "CENTRinOS Terminal CLI Engine [v2.6.0-BRUTAL]", type: "accent" },
-    { text: 'Type "help" for a list of commands, "neofetch" for system telemetry, or "matrix" for rain.', type: "output" },
-  ]);
+  const { openApp, updateSettings, settings } = useOS();
+  const router = useRouter();
+  const [lines, setLines] = useState<Line[]>(BANNER);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
-  const [histIndex, setHistIndex] = useState(-1);
+  const [historyIndex, setHistoryIndex] = useState(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight);
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [lines]);
 
-  function runCommand(raw: string) {
-    soundFX.playClick(1.2);
-    const cmd = raw.trim();
-    const parts = cmd.split(/\s+/);
-    const command = parts[0].toLowerCase();
-    const arg = parts.slice(1).join(" ");
+  function print(next: Line[]) {
+    setLines((prev) => [...prev, ...next]);
+  }
 
-    const newLines: Line[] = [
-      ...lines,
-      { text: `galen@centrinos:~$ ${cmd}`, type: "input" },
-    ];
+  function run(raw: string) {
+    const command = raw.trim();
+    const [name, ...args] = command.split(/\s+/);
+    const arg = args.join(" ");
 
-    switch (command) {
-      case "":
-        break;
+    if (!command) return;
+    setHistory((prev) => [command, ...prev].slice(0, 40));
+    setHistoryIndex(-1);
+    print([{ kind: "input", text: command }]);
 
+    switch (name.toLowerCase()) {
       case "help":
-        newLines.push({
-          text: `AVAILABLE COMMANDS:
-  neofetch       — Display system hardware and portfolio telemetry
-  matrix         — Trigger phosphor matrix terminal stream
-  theme <name>   — Switch OS theme (mono, matrix, amber, acid, cobalt)
-  audio <on|off> — Toggle tactile sound effects engine
-  ls             — List virtual filesystem directory contents
-  cat <file>     — Output contents of text files (e.g. cat about.txt)
-  projects       — Launch Data Science Projects application
-  videos         — Launch Video Editing Portfolio application
-  skills         — Launch Technical Stack Matrix application
-  experience     — Launch Career History application
-  contact        — Launch Transmission Channels application
-  whoami         — Display current operator identity
-  clear          — Clear terminal output buffer
-  date           — Print system timestamp`,
-          type: "output",
-        });
+        print(
+          COMMANDS.map((item) => ({
+            kind: "output" as const,
+            text: "  " + item,
+          }))
+        );
+        print([{ kind: "muted", text: "Ctrl+K opens the palette." }]);
         break;
 
-      case "matrix":
-        soundFX.playBeep(440, 0.2);
-        newLines.push({
-          text: `01000111 01000001 01001100 01000101 01001110 00100000 01000011 01000101 01001110 01010100 01010010 01001001 01001110 01001111 
-░█▀▀░█▀█░█░░░█▀▀░█▀█░░░█▀▀░█▀▀░█▀█░▀█▀░█▀▄░▀█▀░█▀█░█▀█░█▀▀░█▀▀
-░█░█░█▀█░█░░░█▀▀░█░█░░░█░░░█▀▀░█░█░░█░░█▀▄░░█░░█░█░█░█░▀▀█░▀▀█
-░▀▀▀░▀░▀░▀▀▀░▀▀▀░▀░▀░░░▀▀▀░▀▀▀░▀░▀░░▀░░▀░▀░▀▀▀░▀░▀░▀▀▀░▀▀▀░▀▀▀
-[SYSTEM READY] // CYBER_MATRIX_STREAM_ONLINE`,
-          type: "accent",
+      case "ls": {
+        const groups: [string, typeof projects][] = [
+          ["selected", selectedWork],
+          ["lab", laboratory],
+          ["archive", archive],
+        ];
+        groups.forEach(([tier, items]) => {
+          print([{ kind: "muted", text: `${tier}/` }]);
+          print(
+            items.map((item) => ({
+              kind: "output" as const,
+              text: `  ${item.id.padEnd(26)} ${item.year.padEnd(14)} ${item.kind}`,
+            }))
+          );
         });
         break;
+      }
 
-      case "theme":
-        if (!arg) {
-          newLines.push({
-            text: `Current theme: ${settings.theme}. Available: mono, matrix, amber, acid, cobalt`,
-            type: "output",
-          });
-        } else if (["mono", "matrix", "amber", "acid", "cobalt"].includes(arg.toLowerCase())) {
-          updateSettings({ theme: arg.toLowerCase() as OSTheme });
-          newLines.push({
-            text: `[OK] Theme switched to: ${arg.toUpperCase()}`,
-            type: "accent",
-          });
-        } else {
-          newLines.push({
-            text: `theme: invalid theme '${arg}'. Valid: mono, matrix, amber, acid, cobalt`,
-            type: "error",
-          });
+      case "cat": {
+        const project = projectBySlug(arg.trim());
+        if (!project) {
+          print([
+            { kind: "muted", text: `No such project: ${arg || "(empty)"}` },
+          ]);
+          break;
         }
-        break;
-
-      case "audio":
-        if (arg.toLowerCase() === "on") {
-          updateSettings({ soundEnabled: true });
-          newLines.push({ text: "[OK] Web Audio Sound FX enabled.", type: "accent" });
-        } else if (arg.toLowerCase() === "off") {
-          updateSettings({ soundEnabled: false });
-          newLines.push({ text: "[OK] Web Audio Sound FX muted.", type: "output" });
-        } else {
-          toggleSound();
-          newLines.push({
-            text: `Sound FX is now ${!settings.soundEnabled ? "ENABLED" : "MUTED"}.`,
-            type: "output",
-          });
+        print([
+          { kind: "output", text: `${project.name} — ${project.year}` },
+          { kind: "output", text: project.oneLiner },
+          { kind: "muted", text: `kind: ${project.kind}` },
+          { kind: "muted", text: `stack: ${project.stack.join(", ")}` },
+        ]);
+        if (project.story) print([{ kind: "output", text: project.story }]);
+        if (project.detail) print([{ kind: "output", text: project.detail }]);
+        if (project.links?.length) {
+          print(
+            project.links.map((link) => ({
+              kind: "muted" as const,
+              text: `${link.label}: ${link.href}`,
+            }))
+          );
         }
+        print([{ kind: "muted", text: `Try: open project ${project.id}` }]);
         break;
+      }
 
-      case "ls":
-        newLines.push({
-          text: `drwxr-xr-x  projects/
-drwxr-xr-x  videos/
-drwxr-xr-x  skills/
-drwxr-xr-x  experience/
--rw-r--r--  about.txt
--rw-r--r--  contact.txt
--rw-r--r--  certifications.txt
--rw-r--r--  resume.pdf`,
-          type: "output",
-        });
-        break;
-
-      case "cat":
-        if (!arg) {
-          newLines.push({ text: "cat: missing file operand", type: "error" });
-        } else if (arg.toLowerCase().includes("about")) {
-          newLines.push({
-            text: `${profile.name} (${profile.nickname})\n${profile.role} • ${profile.secondaryRole}\n${profile.university}\n${profile.tagline}`,
-            type: "output",
-          });
-        } else if (arg.toLowerCase().includes("contact")) {
-          newLines.push({
-            text: `Email: ${profile.email}\nGitHub: ${profile.githubUrl}\nLinkedIn: ${profile.linkedinUrl}\nKaggle: ${profile.kaggleUrl}`,
-            type: "output",
-          });
-        } else {
-          newLines.push({ text: `cat: ${arg}: No such file or directory`, type: "error" });
+      case "open": {
+        const target = arg.toLowerCase();
+        if (APP_IDS.includes(target as (typeof APP_IDS)[number])) {
+          openApp(target as (typeof APP_IDS)[number]);
+          print([{ kind: "muted", text: `Opening ${target}…` }]);
+          break;
         }
+        if (args[0] === "project" && args[1] && projectBySlug(args[1])) {
+          router.push(`/projects/${args[1]}`);
+          print([{ kind: "muted", text: `Opening /projects/${args[1]}` }]);
+          break;
+        }
+        print([
+          {
+            kind: "muted",
+            text: `Unknown target. Apps: ${APP_IDS.join(", ")}`,
+          },
+        ]);
+        break;
+      }
+
+      case "work":
+        print(
+          selectedWork.map((project) => ({
+            kind: "output" as const,
+            text: `${project.year}  ${project.name} — ${project.oneLiner}`,
+          }))
+        );
         break;
 
-      case "neofetch":
-      case "fetch":
-        newLines.push({ text: NEOFETCH, type: "accent" });
-        break;
-
-      case "whoami":
-        newLines.push({
-          text: `${profile.name} [Data Science @ Universitas Brawijaya // Freelance Video Editor]`,
-          type: "output",
-        });
-        break;
-
-      case "date":
-        newLines.push({ text: new Date().toString(), type: "output" });
-        break;
-
-      case "sudo":
-        newLines.push({
-          text: "galen is in the sudoers file. This incident will be reported to the central AI mainframe.",
-          type: "error",
-        });
-        break;
-
-      case "projects":
-        openApp("projects");
-        newLines.push({ text: "Launching Data Science Projects...", type: "output" });
+      case "lab":
+        print(
+          laboratory.map((project) => ({
+            kind: "output" as const,
+            text: `${project.year}  ${project.name} — ${project.oneLiner}`,
+          }))
+        );
         break;
 
       case "videos":
-      case "video":
-        openApp("videos");
-        newLines.push({ text: "Launching Video Portfolio...", type: "output" });
+        print(
+          videoWorks.slice(0, 12).map((video) => ({
+            kind: "output" as const,
+            text: `${video.year}  ${video.title} — ${video.client}`,
+          }))
+        );
+        print([
+          {
+            kind: "muted",
+            text: `${videoWorks.length} total. Open the Moving image window for the rest.`,
+          },
+        ]);
         break;
 
       case "skills":
-        openApp("skills");
-        newLines.push({ text: "Launching Skills Matrix...", type: "output" });
+        Object.entries(skills).forEach(([group, items]) => {
+          print([
+            { kind: "output", text: group },
+            { kind: "muted", text: "  " + items.join(" · ") },
+          ]);
+        });
         break;
 
       case "experience":
-        openApp("experience");
-        newLines.push({ text: "Launching Career History...", type: "output" });
+        experience.forEach((item) => {
+          print([
+            { kind: "output", text: `${item.role} — ${item.organization}` },
+            { kind: "muted", text: `  ${item.date}` },
+          ]);
+        });
+        break;
+
+      case "now":
+        profile.now.forEach((item) => {
+          print([
+            { kind: "output", text: `${item.label}: ${item.value}` },
+            { kind: "muted", text: `  ${item.detail}` },
+          ]);
+        });
+        break;
+
+      case "whoami":
+        print([
+          { kind: "output", text: profile.name },
+          { kind: "muted", text: profile.roleLine },
+          { kind: "muted", text: `${profile.degree} · ${profile.location}` },
+        ]);
         break;
 
       case "contact":
-        openApp("contact");
-        newLines.push({ text: "Launching Transmission Channels...", type: "output" });
+        print([
+          { kind: "output", text: `email: ${profile.email}` },
+          { kind: "output", text: `github: ${profile.github}` },
+          { kind: "output", text: `linkedin: ${profile.linkedin}` },
+          { kind: "output", text: `kaggle: ${profile.kaggle}` },
+        ]);
         break;
 
-      case "about":
-        openApp("about");
-        newLines.push({ text: "Launching About Galen...", type: "output" });
+      case "theme": {
+        const map: Record<string, OSTheme> = {
+          studio: "mono",
+          mono: "mono",
+          green: "matrix",
+          matrix: "matrix",
+          amber: "amber",
+          acid: "acid",
+          cobalt: "cobalt",
+        };
+        const next = map[arg.toLowerCase()];
+        if (next) {
+          updateSettings({ theme: next });
+          print([{ kind: "muted", text: `Theme set to ${next}.` }]);
+        } else {
+          print([
+            {
+              kind: "muted",
+              text: `Current: ${settings.theme}. Options: ${Object.keys(map).join(", ")}`,
+            },
+          ]);
+        }
+        break;
+      }
+
+      case "site":
+        print([{ kind: "muted", text: "Opening the document version…" }]);
+        router.push("/");
         break;
 
       case "clear":
         setLines([]);
-        setInput("");
-        return;
+        break;
 
       default:
-        soundFX.playBeep(300, 0.05);
-        newLines.push({
-          text: `centrinos: command not found: "${command}". Type "help" for valid commands.`,
-          type: "error",
-        });
+        print([
+          {
+            kind: "muted",
+            text: `Command not found: ${name}. Try \`help\`.`,
+          },
+        ]);
     }
-
-    setLines(newLines);
-    setHistory((h) => [...h, cmd]);
-    setHistIndex(-1);
-    setInput("");
   }
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
-      runCommand(input);
+      run(input);
+      setInput("");
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (history.length === 0) return;
-      const idx = histIndex === -1 ? history.length - 1 : Math.max(0, histIndex - 1);
-      setHistIndex(idx);
-      setInput(history[idx]);
+      const next = Math.min(historyIndex + 1, history.length - 1);
+      if (history[next] !== undefined) {
+        setHistoryIndex(next);
+        setInput(history[next]);
+      }
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (histIndex === -1) return;
-      const idx = histIndex + 1;
-      if (idx >= history.length) {
-        setHistIndex(-1);
+      const next = historyIndex - 1;
+      if (next < 0) {
+        setHistoryIndex(-1);
         setInput("");
       } else {
-        setHistIndex(idx);
-        setInput(history[idx]);
+        setHistoryIndex(next);
+        setInput(history[next]);
       }
     }
   }
 
   return (
     <div
-      className="flex h-full flex-col bg-[var(--os-bg)] p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed text-[var(--os-body)] select-text"
+      className="flex h-full flex-col font-mono text-[12.5px] leading-relaxed"
       onClick={() => inputRef.current?.focus()}
     >
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap space-y-1.5 font-mono">
-        {lines.map((l, i) => (
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+        {lines.map((line, index) => (
           <div
-            key={i}
+            key={`${index}-${line.text}`}
             className={
-              l.type === "input"
-                ? "text-[var(--os-text)] font-bold"
-                : l.type === "accent"
-                ? "text-[var(--os-accent)] font-bold"
-                : l.type === "error"
-                ? "text-red-400 font-bold"
-                : "text-[var(--os-body)]"
+              line.kind === "input"
+                ? "text-[var(--os-text)]"
+                : line.kind === "muted"
+                  ? "text-[var(--os-faint)]"
+                  : "text-[var(--os-body)]"
             }
           >
-            {l.text}
+            {line.kind === "input" ? (
+              <span>
+                <span className="text-[var(--os-accent)]">galen@centrin</span>
+                <span className="text-[var(--os-faint)]"> ~ % </span>
+                {line.text}
+              </span>
+            ) : (
+              <span className="whitespace-pre-wrap break-words">
+                {line.text}
+              </span>
+            )}
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 pt-3 border-t-2 border-[var(--os-border)] font-mono">
-        <span className="text-[var(--os-accent)] font-bold">galen@centrinos:~$</span>
+      <div className="flex items-center gap-2 border-t border-[var(--os-border)] bg-[var(--os-surface-2)] px-4 py-2">
+        <span className="shrink-0 text-[var(--os-accent)]">galen@centrin</span>
+        <span className="shrink-0 text-[var(--os-faint)]">~ %</span>
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          className="os-input flex-1 font-bold text-[var(--os-text)]"
-          aria-label="Terminal command input"
-          autoFocus
+          className="flex-1 bg-transparent text-[12.5px] text-[var(--os-text)] outline-none placeholder:text-[var(--os-faint)]"
+          placeholder="help"
+          aria-label="Terminal input"
+          autoComplete="off"
+          spellCheck={false}
         />
-        <span className="terminal-cursor text-[var(--os-accent)] font-black">▊</span>
+        <span className="terminal-cursor h-3.5 w-1.5 shrink-0 bg-[var(--os-accent)]" />
       </div>
     </div>
   );

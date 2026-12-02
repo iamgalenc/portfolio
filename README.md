@@ -1,37 +1,62 @@
-# Portfolio OS
+# centrinOS — portfolio
 
-A personal portfolio website that looks and behaves like a Linux desktop operating system.
+Personal portfolio for Aryasatya Maheswara Galen Centrino. Two ways in:
 
-Built with Next.js, React, TypeScript, Tailwind CSS, Motion, and Lucide React.
+- **`/`** — a document-first site: introduction, selected work, laboratory,
+  moving image, archive, contact. Conventional navigation, prints cleanly, works
+  without JavaScript.
+- **`/workspace`** — the centrinOS desktop: draggable windows, a dock, a command
+  palette and a shell over the same content layer.
 
-## Getting Started
+Also generated as static HTML:
 
-This project requires Node.js (v18.17+ recommended).
+- `/projects/<id>` — one page per project (14 projects)
+- `/resume` — printable résumé
+
+Built with Next.js (static export), React, TypeScript, Tailwind CSS, Motion and
+Lucide React. Fonts: Instrument Sans, Instrument Serif, DM Mono.
+
+## Getting started
+
+Node.js 18.17+.
 
 ```bash
-# Install dependencies
 npm install
-
-# Run the development server
-npm run dev
-
-# Build for production
-npm run build
+npm run dev     # http://localhost:3000
+npm run build   # static export to ./out
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser.
+## Structure
 
-## Features
+```
+app/
+  page.tsx            document home
+  workspace/page.tsx  desktop experience
+  projects/[slug]/    generated project pages
+  resume/             printable résumé
+  globals.css         design tokens + type roles
+components/
+  site/               SiteShell, TechPlate, PrintButton
+  desktop/            window manager chrome, dock, palette
+  window/             draggable window frame
+  apps/               window contents (one per app)
+lib/
+  data.ts             the whole content layer
+  os-context.tsx      window manager + settings state
+  apps.tsx            app registry
+```
 
-- Desktop environment with top bar, dock, and desktop icons
-- Movable, resizable, minimizable, maximizable windows
-- Applications: About, Projects, Experience, Skills, Contact, Terminal, File Manager, System Monitor, Settings
-- Functional simulated terminal with `help`, `ls`, `cd`, `about`, `projects`, `skills`, `experience`, `contact`, `neofetch`, `clear`
-- Right-click desktop context menu
-- System settings (wallpaper, UI scale, animation intensity, reduced motion) persisted to localStorage
-- Responsive: windows become full-screen on mobile
-- Reduced-motion support
+## Content
 
-## Customization
+Everything lives in `lib/data.ts`: profile, projects (three tiers), video work,
+experience, skills, certifications, awards and social links. Project entries take
+an optional `image` — drop a screenshot at `public/images/projects/<id>.jpg` and
+set the field; otherwise a generated technical plate (`components/site/TechPlate`)
+is drawn from the project's label.
 
-Edit `lib/data.ts` to update your profile, projects, skills, experience, and contact information.
+## Design notes
+
+Three typefaces with separate jobs: Instrument Sans for anything readable, DM
+Mono for technical metadata only, Instrument Serif for editorial accents.
+Uppercase is reserved for metadata labels. Windows are functional chrome, not the
+subject of the page.

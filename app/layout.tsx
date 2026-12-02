@@ -4,7 +4,7 @@ import "./globals.css";
 import { OSProvider } from "@/lib/os-context";
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#141414",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -13,6 +13,7 @@ export const viewport: Viewport = {
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-instrument-serif",
   display: "swap",
 });
@@ -32,9 +33,13 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "centrinOS — Aryasatya M. Galen Centrino | Data Science & Video Portfolio",
+  title: {
+    default: "Galen Centrino — Data, systems & visual experiments",
+    template: "%s — Galen Centrino",
+  },
   description:
-    "centrinOS — Maximalist & Brutalist Monospace Operating System Portfolio for Aryasatya Maheswara Galen Centrino (Data Science @ Universitas Brawijaya & Freelance Video Editor).",
+    "Galen Centrino is a data science student in Malang, Indonesia, working on computer vision and machine learning, and editing video on the side.",
+  authors: [{ name: "Aryasatya Maheswara Galen Centrino" }],
   icons: {
     icon: [
       { url: "/images/logo.png" },
@@ -44,9 +49,9 @@ export const metadata: Metadata = {
     apple: ["/images/logo.png"],
   },
   openGraph: {
-    title: "centrinOS — Aryasatya M. Galen Centrino",
+    title: "Galen Centrino — Data, systems & visual experiments",
     description:
-      "A personal portfolio presented as a high-density Brutalist Monospace Linux desktop operating system.",
+      "Selected work, laboratory experiments and a creative archive from Galen Centrino.",
     type: "website",
   },
 };
@@ -62,12 +67,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${instrumentSans.variable} ${dmMono.variable}`}
       suppressHydrationWarning
     >
-      <body
-        className="font-mono antialiased select-none"
-        suppressHydrationWarning
-      >
-        <a href="#os-main" className="skip-link">
-          Skip to desktop content
+      <body className="antialiased" suppressHydrationWarning>
+        <a href="#main" className="skip-link">
+          Skip to content
         </a>
         <OSProvider>{children}</OSProvider>
       </body>

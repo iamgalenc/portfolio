@@ -9,11 +9,9 @@ import FilesApp from "@/components/apps/FilesApp";
 import SystemMonitorApp from "@/components/apps/SystemMonitorApp";
 import SettingsApp from "@/components/apps/SettingsApp";
 import HomeApp from "@/components/apps/HomeApp";
-import WelcomeApp from "@/components/apps/WelcomeApp";
 import VideosApp from "@/components/apps/VideosApp";
 
 export const appComponents: Record<AppId, React.ComponentType> = {
-  welcome: WelcomeApp,
   home: HomeApp,
   about: AboutApp,
   projects: ProjectsApp,

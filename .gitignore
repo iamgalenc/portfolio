@@ -40,3 +40,4 @@ next-env.d.ts
 
 # local build log
 /build-log.txt
+/dev.log

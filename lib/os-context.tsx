@@ -62,76 +62,74 @@ interface OSContextValue {
 const OSContext = createContext<OSContextValue | null>(null);
 
 const APP_TITLES: Record<AppId, string> = {
-  welcome: "SYS::WELCOME // PROFILE",
-  home: "USR::PROFILE // ARYASATYA_GALEN",
-  about: "SYS::BIO // ABOUT_ME.TXT",
-  projects: "ENG::WORKSPACE // DATA_SCIENCE_PROJECTS",
-  videos: "AV::SUITE // VIDEO_MEDIA_REEL",
-  experience: "LOG::CAREER // EXPERIENCE_HISTORY",
-  skills: "SPEC::TECH // SKILLS_AND_MODELS",
-  contact: "NET::CONNECT // TRANSMISSION_CHANNELS",
-  terminal: "SH::CLI // CENTRINOS_SHELL_V2",
-  files: "FS::BROWSER // HOME_GALEN",
-  monitor: "SYS::TELEMETRY // HARDWARE_LOAD",
-  settings: "SYS::CONFIG // SYSTEM_PREFERENCES",
+  home: "Home",
+  about: "About",
+  projects: "Projects",
+  videos: "Moving image",
+  experience: "Experience",
+  skills: "Skills",
+  contact: "Contact",
+  terminal: "Terminal",
+  files: "Files",
+  monitor: "Monitor",
+  settings: "Settings",
 };
 
 const DEFAULT_SETTINGS: Settings = {
   theme: "mono",
-  wallpaper: "waves",
-  soundEnabled: true,
+  wallpaper: "graphite",
+  soundEnabled: false,
   showWidgets: true,
   animationIntensity: "medium",
   reducedMotion: false,
 };
+
 
 let zCounter = 10;
 let windowCounter = 1;
 let pidCounter = 1042;
 
 function defaultWindow(app: AppId, index: number, isInitial = false): WindowState {
-  const isWelcome = app === "welcome";
-  const screenW = typeof window !== "undefined" ? window.innerWidth : 1280;
-  const screenH = typeof window !== "undefined" ? window.innerHeight : 860;
-
-  const w = isWelcome
-    ? Math.min(880, Math.max(340, screenW - 32))
-    : Math.min(840, Math.max(340, screenW - 48));
-  const h = isWelcome
-    ? Math.min(620, Math.max(380, screenH - 120))
-    : Math.min(580, Math.max(380, screenH - 130));
-
-  let x = Math.max(16, Math.round((screenW - w) / 2));
-  let y = Math.max(48, Math.round((screenH - h) / 2) - 15);
-
-  if (!isWelcome) {
-    const cascade = (index % 6) * 26;
-    x = Math.min(Math.max(20, x + cascade - 52), Math.max(20, screenW - w - 20));
-    y = Math.min(Math.max(48, y + cascade - 52), Math.max(48, screenH - h - 60));
-  }
-
   const id = isInitial ? `window-${app}-init` : `${app}-${Date.now()}-${++windowCounter}`;
-
-  return {
+  const base = {
     id,
     app,
     title: APP_TITLES[app] || app.toUpperCase(),
-    x,
-    y,
-    width: w,
-    height: h,
     minimized: false,
     maximized: false,
     z: ++zCounter,
     pid: ++pidCounter,
   };
+
+  // The first window is rendered during SSR, so its geometry must not depend
+  // on `window`. It is centred on mount by the effect in OSProvider.
+  if (isInitial) {
+    return { ...base, x: 64, y: 72, width: 900, height: 560 };
+  }
+
+  const screenW = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const screenH = typeof window !== "undefined" ? window.innerHeight : 860;
+
+  const w = Math.min(920, Math.max(340, screenW - 160));
+  const h = Math.min(600, Math.max(380, screenH - 190));
+
+  let x = Math.max(16, Math.round((screenW - w) / 2) - 40);
+  let y = Math.max(52, Math.round((screenH - h) / 2) - 24);
+
+  const cascade = (index % 5) * 24;
+  x = Math.min(Math.max(16, x + cascade), Math.max(16, screenW - w - 16));
+  y = Math.min(Math.max(52, y + cascade), Math.max(52, screenH - h - 52));
+
+  return { ...base, x, y, width: w, height: h };
 }
 
 export function OSProvider({ children }: { children: ReactNode }) {
   const [windows, setWindows] = useState<WindowState[]>(() => [
-    defaultWindow("welcome", 0, true),
+    defaultWindow("home", 0, true),
   ]);
-  const [activeWindowId, setActiveWindowId] = useState<string | null>(() => "window-welcome-init");
+  const [activeWindowId, setActiveWindowId] = useState<string | null>(
+    () => "window-home-init"
+  );
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [isMobile, setIsMobile] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -163,6 +161,20 @@ export function OSProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("centrinos-os-settings", JSON.stringify(settings));
   }, [settings]);
+
+  // Centre the initial window once the real viewport is known.
+  useEffect(() => {
+    const width = Math.min(940, Math.max(340, window.innerWidth - 96));
+    const height = Math.min(620, Math.max(380, window.innerHeight - 168));
+    const x = Math.max(16, Math.round((window.innerWidth - width) / 2) - 40);
+    const y = Math.max(56, Math.round((window.innerHeight - height) / 2) - 20);
+
+    setWindows((prev) =>
+      prev.map((win) =>
+        win.id.endsWith("-init") ? { ...win, x, y, width, height } : win
+      )
+    );
+  }, []);
 
   // Viewport resize tracking
   useEffect(() => {
@@ -267,7 +279,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     soundFX.playClick(1.3);
     const screenW = typeof window !== "undefined" ? window.innerWidth : 1280;
     const screenH = typeof window !== "undefined" ? window.innerHeight : 860;
-    const availH = screenH - 100; // accounting for topbar and bottom statusline
+    const availH = screenH - 128; // top bar + dock
 
     setWindows((prev) => {
       const activeWins = prev.filter((w) => !w.minimized);
@@ -276,20 +288,20 @@ export function OSProvider({ children }: { children: ReactNode }) {
       if (activeWins.length === 1) {
         return prev.map((w) =>
           !w.minimized
-            ? { ...w, x: 20, y: 50, width: screenW - 40, height: availH, maximized: false }
+            ? { ...w, x: 16, y: 56, width: screenW - 32, height: availH, maximized: false }
             : w
         );
       }
 
       if (activeWins.length === 2) {
-        const halfW = Math.floor((screenW - 50) / 2);
+        const halfW = Math.floor((screenW - 48) / 2);
         return prev.map((w) => {
           if (w.minimized) return w;
           const idx = activeWins.findIndex((aw) => aw.id === w.id);
           return {
             ...w,
             x: 16 + idx * (halfW + 16),
-            y: 50,
+            y: 56,
             width: halfW,
             height: availH,
             maximized: false,
@@ -300,8 +312,8 @@ export function OSProvider({ children }: { children: ReactNode }) {
       // 3+ windows: 2 column grid
       const cols = 2;
       const rows = Math.ceil(activeWins.length / cols);
-      const cellW = Math.floor((screenW - 50) / cols);
-      const cellH = Math.floor((availH - 20) / rows);
+      const cellW = Math.floor((screenW - 48) / cols);
+      const cellH = Math.floor((availH - 12) / rows);
 
       return prev.map((w) => {
         if (w.minimized) return w;
@@ -311,7 +323,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
         return {
           ...w,
           x: 16 + col * (cellW + 16),
-          y: 50 + row * (cellH + 10),
+          y: 56 + row * (cellH + 12),
           width: cellW,
           height: cellH,
           maximized: false,
