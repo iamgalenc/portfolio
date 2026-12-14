@@ -2,235 +2,87 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SiteShell from "@/components/site/SiteShell";
-import TechPlate from "@/components/site/TechPlate";
-import { projectBySlug, projects } from "@/lib/data";
+import { FileText, HardDrive } from "lucide-react";
+import { profile, projectBySlug, projects, projectTiers } from "@/lib/data";
 
-interface Params {
-  slug: string;
-}
+type PageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams(): Params[] {
-  return projects.map((project) => ({ slug: project.id }));
+export function generateStaticParams() {
+  return projects.map(project => ({ slug: project.id }));
 }
 
 export const dynamicParams = false;
 
-export function generateMetadata({
-  params,
-}: {
-  params: Promise<Params>;
-}): Promise<Metadata> {
-  return params.then(({ slug }) => {
-    const project = projectBySlug(slug);
-    if (!project) return { title: "Not found" };
-    return {
-      title: project.name,
-      description: project.oneLiner,
-    };
-  });
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const project = projectBySlug((await params).slug);
+  return project ? { title: project.name, description: project.oneLiner } : { title: "Not found" };
 }
 
-const TIER_LABEL: Record<string, string> = {
-  selected: "Selected work",
-  lab: "Laboratory",
-  archive: "Archive",
-};
-
-export default async function ProjectPage({
-  params,
-}: {
-  params: Promise<Params>;
-}) {
-  const { slug } = await params;
-  const project = projectBySlug(slug);
+export default async function ProjectPage({ params }: PageProps) {
+  const project = projectBySlug((await params).slug);
   if (!project) notFound();
 
-  const index = projects.findIndex((p) => p.id === project.id);
-  const next = projects[index + 1];
+  const index = projects.findIndex(entry => entry.id === project.id);
   const previous = projects[index - 1];
+  const next = projects[index + 1];
+  const properties = [
+    ["Directory", projectTiers.find(tier => tier.id === project.tier)?.label],
+    ["Year", project.year],
+    ["Type", project.kind],
+    ["Role", project.role],
+    ["Status", project.status],
+    ["Tools", project.stack.join(", ")],
+  ];
 
   return (
-    <SiteShell>
-      <article>
-        <div className="mx-auto max-w-[1180px] px-5 pt-10 lg:px-8 lg:pt-14">
-          <Link
-            href="/portfolio#work"
-            className="meta transition-colors hover:text-[var(--os-text)]"
-          >
-            ← All work
-          </Link>
-
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
-            <div>
-              <p className="kicker">
-                {TIER_LABEL[project.tier]} · {project.year} · {project.kind}
-              </p>
-
-              <h1 className="display-hero mt-4 max-w-[22ch]">
-                {project.name}
-              </h1>
-
-              <p className="lede mt-5 max-w-[46ch]">{project.oneLiner}</p>
-
-              {project.status ? (
-                <p className="meta-strong mt-5 flex items-center gap-2">
-                  <span
-                    className="h-1.5 w-1.5 bg-[var(--os-accent)]"
-                    aria-hidden="true"
-                  />
-                  {project.status}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="lg:pt-2">
-              {project.image ? (
-                <div className="relative aspect-[16/10] w-full overflow-hidden border border-[var(--os-border)]">
-                  <Image
-                    src={project.image}
-                    alt={project.name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 380px"
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <TechPlate
-                  label={project.plate?.label ?? project.id}
-                  caption={project.plate?.caption}
-                  ratio={16 / 10}
-                  tone="accent"
-                  className="aspect-[16/10] w-full"
-                />
-              )}
-
-              <dl className="mt-5 divide-y divide-[var(--os-border)] border-y border-[var(--os-border)]">
-                {project.role ? (
-                  <div className="flex items-baseline justify-between gap-4 py-2.5">
-                    <dt className="meta">Role</dt>
-                    <dd className="text-right text-[13px] text-[var(--os-text)]">
-                      {project.role}
-                    </dd>
-                  </div>
-                ) : null}
-                <div className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="meta">Year</dt>
-                  <dd className="text-right text-[13px] text-[var(--os-text)]">
-                    {project.year}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="meta">Stack</dt>
-                  <dd className="text-right text-[13px] text-[var(--os-text)]">
-                    {project.stack.join(" · ")}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+    <article className="project-file">
+      <nav className="file-location" aria-label="File path">
+        <HardDrive size={15} aria-hidden="true" />
+        <Link href="/">/home/galen</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/projects">projects</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.id}</span>
+      </nav>
+      <header className="file-heading">
+        <h1>{project.name}<span className="file-cursor" aria-hidden="true" /></h1>
+        <p>{project.oneLiner}</p>
+      </header>
+      <div className="notebook-layout">
+        <div className="notebook-page">
+          <div className="catalog-title"><FileText size={16} /> Project notes</div>
+          <div className="notebook-prose">
+            {project.image && <Image src={project.image} alt={project.name} width={900} height={560} className="notebook-image" />}
+            {project.story && <section><h2>Why I built it</h2><p>{project.story}</p></section>}
+            {project.detail && <section><h2>How it works</h2><p>{project.detail}</p></section>}
+            <a className="file-link" href={profile.emailUrl}>Ask me about this project</a>
           </div>
         </div>
-
-        {/* BODY */}
-        <div className="mx-auto max-w-[1180px] px-5 py-12 lg:px-8 lg:py-16">
-          <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
-            <div className="max-w-[62ch] space-y-5">
-              {project.story ? (
-                <>
-                  <p className="kicker">Why I built it</p>
-                  <p className="body-copy-lg">{project.story}</p>
-                </>
-              ) : null}
-
-              {project.detail ? (
-                <>
-                  <p className="kicker pt-4">How it works</p>
-                  <p className="body-copy-lg">{project.detail}</p>
-                </>
-              ) : null}
+        <aside className="notebook-inspector">
+          <h2>File properties</h2>
+          <dl>
+            {properties.map(([label, value]) => value && (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+          {Boolean(project.links?.length) && (
+            <div className="notebook-links">
+              <h2>Links</h2>
+              {project.links?.map(link => (
+                <a className="file-link" key={link.href} href={link.href}
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel={link.href.startsWith("http") ? "noreferrer" : undefined}>
+                  {link.label}
+                </a>
+              ))}
             </div>
-
-            <aside className="space-y-6">
-              <div>
-                <p className="kicker">Tools</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {project.stack.map((tech) => (
-                    <span key={tech} className="chip">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {project.links?.length ? (
-                <div>
-                  <p className="kicker">Links</p>
-                  <ul className="mt-3 space-y-2">
-                    {project.links.map((link) => (
-                      <li key={link.href}>
-                        <a
-                          href={link.href}
-                          target={
-                            link.href.startsWith("http") ? "_blank" : undefined
-                          }
-                          rel={
-                            link.href.startsWith("http")
-                              ? "noreferrer"
-                              : undefined
-                          }
-                          className="link-underline text-[13.5px]"
-                        >
-                          {link.label} ↗
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              <div className="border-t border-[var(--os-border)] pt-4">
-                <p className="body-copy text-[12.5px]">
-                  Want the longer version, or the notebook?{" "}
-                  <Link href="/portfolio#contact" className="link-underline">
-                    Ask me for it
-                  </Link>
-                  .
-                </p>
-              </div>
-            </aside>
-          </div>
-        </div>
-
-        {/* PREV / NEXT */}
-        <nav
-          aria-label="Project navigation"
-          className="border-t border-[var(--os-border)]"
-        >
-          <div className="mx-auto grid max-w-[1180px] gap-6 px-5 py-8 sm:grid-cols-2 lg:px-8">
-            {previous ? (
-              <Link href={`/projects/${previous.id}`} className="group">
-                <span className="kicker">Previous</span>
-                <span className="mt-1 block text-[14px] text-[var(--os-text)] group-hover:text-[var(--os-accent)]">
-                  ← {previous.name}
-                </span>
-              </Link>
-            ) : (
-              <span aria-hidden="true" />
-            )}
-            {next ? (
-              <Link
-                href={`/projects/${next.id}`}
-                className="group sm:text-right"
-              >
-                <span className="kicker">Next</span>
-                <span className="mt-1 block text-[14px] text-[var(--os-text)] group-hover:text-[var(--os-accent)]">
-                  {next.name} →
-                </span>
-              </Link>
-            ) : null}
-          </div>
-        </nav>
-      </article>
-    </SiteShell>
+          )}
+        </aside>
+      </div>
+      <nav className="file-neighbors" aria-label="Project navigation">
+        {previous && <Link href={`/projects/${previous.id}`}><small>Previous file</small>{previous.name}</Link>}
+        {next && <Link className="next-file" href={`/projects/${next.id}`}><small>Next file</small>{next.name}</Link>}
+      </nav>
+    </article>
   );
 }

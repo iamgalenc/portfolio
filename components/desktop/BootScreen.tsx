@@ -2,41 +2,82 @@
 
 import { useEffect, useState } from "react";
 
-const messages = ["Reading desktop preferences", "Mounting the project directory", "Starting the geometry viewport"];
+type Phase = "bios" | "loading" | "welcome" | "handoff";
 
-export default function BootScreen({ onReady, reduced }: { onReady: () => void; reduced: boolean }) {
-  const [step, setStep] = useState(0);
+export const bootSessionKey = "centrinos-startup-v2";
+
+interface BootProps {
+  reduced: boolean;
+  onReveal: () => void;
+  onReady: () => void;
+}
+
+export default function BootScreen({ reduced, onReveal, onReady }: BootProps) {
+  const [phase, setPhase] = useState<Phase>("bios");
 
   useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem("centrinos-booted") === "1"; } catch {}
-    if (seen || reduced || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let visited = false;
+    try { visited = sessionStorage.getItem(bootSessionKey) === "1"; } catch {}
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (visited || reduced || preference.matches) {
       onReady();
       return;
     }
-    const timers = messages.map((_, index) =>
-      window.setTimeout(() => setStep(index + 1), 240 + index * 390)
-    );
-    timers.push(window.setTimeout(onReady, 1660));
-    function skip(event: KeyboardEvent) {
+
+    const timers = [
+      window.setTimeout(() => setPhase("loading"), 1850),
+      window.setTimeout(() => setPhase("welcome"), 4250),
+      window.setTimeout(() => {
+        setPhase("handoff");
+        onReveal();
+      }, 6250),
+      window.setTimeout(onReady, 7070),
+    ];
+    const skip = (event: KeyboardEvent) => {
       if (event.key === "Escape") onReady();
-    }
+    };
+    const motionChanged = () => {
+      if (preference.matches) onReady();
+    };
     window.addEventListener("keydown", skip);
+    preference.addEventListener("change", motionChanged);
     return () => {
       timers.forEach(clearTimeout);
       window.removeEventListener("keydown", skip);
+      preference.removeEventListener("change", motionChanged);
     };
-  }, [onReady, reduced]);
+  }, [onReady, onReveal, reduced]);
 
   return (
-    <div className="boot-console" role="dialog" aria-label="Starting centrinOS">
-      <div>
-        <span className="machine-mark" aria-hidden="true" />
-        <h2>centrinOS</h2>
-        <p role="status">{messages[Math.min(step, messages.length - 1)]}</p>
-        <div className="boot-track" aria-hidden="true"><i style={{ width: ((step + 1) / 4) * 100 + "%" }} /></div>
-        <button onClick={onReady} autoFocus>Skip boot <kbd>Esc</kbd></button>
+    <div className="boot-console" data-phase={phase} role="dialog" aria-modal="true" aria-label="Starting centrinOS">
+      <div className="boot-stage" aria-live="polite">
+        {phase === "bios" && (
+          <div className="bios-screen">
+            <p className="bios-name">centrinOS BIOS</p>
+            <p>Boot volume <span>/home/galen</span></p>
+            <p>Loading desktop preferences</p>
+            <p>Starting the boot loader<span className="bios-cursor" aria-hidden="true">_</span></p>
+          </div>
+        )}
+        {phase === "loading" && (
+          <div className="loader-screen">
+            <i className="machine-mark" aria-hidden="true" />
+            <h2>centrinOS</h2>
+            <div className="loader-rail" aria-hidden="true"><i /></div>
+            <p>Starting the workspace</p>
+          </div>
+        )}
+        {(phase === "welcome" || phase === "handoff") && (
+          <div className="welcome-screen">
+            <div className="welcome-stripes" aria-hidden="true"><i /><i /></div>
+            <div className="welcome-greeting">
+              <h2>Welcome<span aria-hidden="true">_</span></h2>
+              <p>/home/galen</p>
+            </div>
+          </div>
+        )}
       </div>
+      <button className="boot-skip" onClick={onReady} autoFocus>Skip intro <kbd>Esc</kbd></button>
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { profile, projects, videoWorks } from "@/lib/data";
 import TopBar from "./TopBar";
 import Dock from "./Dock";
 import MeshViewport from "./MeshViewport";
-import BootScreen from "./BootScreen";
+import BootScreen, { bootSessionKey } from "./BootScreen";
 import ContextMenu from "./ContextMenu";
 import CommandPalette from "./CommandPalette";
 import Window from "@/components/window/Window";
@@ -26,9 +26,11 @@ export default function Desktop() {
   const { windows, settings, openApp } = useOS();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [booting, setBooting] = useState(true);
+  const [arriving, setArriving] = useState(false);
+  const reveal = useCallback(() => setArriving(true), []);
   const [directoryOpen, setDirectoryOpen] = useState(true);
   const ready = useCallback(() => {
-    try { sessionStorage.setItem("centrinos-booted","1"); } catch {}
+    try { sessionStorage.setItem(bootSessionKey, "1"); } catch {}
     setBooting(false);
   }, []);
 
@@ -41,8 +43,11 @@ export default function Desktop() {
   }, []);
 
   return (
-    <div className={`os-shell machine wallpaper-${settings.wallpaper}`}>
-      <div className="machine-body" inert={booting}>
+    <div className={`os-shell machine wallpaper-${settings.wallpaper}`} data-reduced-motion={settings.reducedMotion}>
+      <div className="machine-body" inert={booting} data-arriving={arriving && !settings.reducedMotion}
+        onAnimationEnd={event => {
+          if (event.animationName === "dock-arrival") setArriving(false);
+        }}>
         <TopBar />
         <main id="main" tabIndex={-1} className="work-area" onContextMenu={e => {
           if ((e.target as Element).closest("a, input, textarea, [role=dialog]")) return;
@@ -64,13 +69,13 @@ export default function Desktop() {
                     <div className="directory-title"><span><PanelLeft size={15}/> File browser</span>
                       <button aria-expanded={directoryOpen} aria-controls="desktop-directory" onClick={() => setDirectoryOpen(!directoryOpen)} aria-label={directoryOpen ? "Collapse file browser" : "Expand file browser"}>{directoryOpen ? <Minus size={16}/> : <Plus size={16}/>}</button>
                     </div>
-                    {directoryOpen && <div id="desktop-directory">
+                    <div id="desktop-directory" className="directory-fold" aria-hidden={!directoryOpen} inert={!directoryOpen}><div>
                       <div className="directory-path"><HardDrive size={14}/> home <b>/</b> galen <b>/</b></div>
                       {entries.map(({ app, name, meta, icon: Icon }) => <button className="directory-entry" key={app} onClick={() => openApp(app)}>
                         <Icon size={24} strokeWidth={1.45}/><span>{name}</span><small>{meta}</small>
                       </button>)}
                       <Link className="directory-entry" href="/resume"><FileText size={24} strokeWidth={1.45}/><span>Résumé</span><small>document</small></Link>
-                    </div>}
+                    </div></div>
                   </section>
                   {settings.showWidgets && <div className="operator-note">
                     <span className="note-caption">Desk note</span>
@@ -88,7 +93,7 @@ export default function Desktop() {
         <Dock />
         <CommandPalette />
       </div>
-      {booting && <BootScreen reduced={settings.reducedMotion} onReady={ready}/>}
+      {booting && <BootScreen reduced={settings.reducedMotion} onReveal={reveal} onReady={ready}/>}
       <noscript><a href="/portfolio" className="noscript-reading">Read Galen’s portfolio</a></noscript>
     </div>
   );
