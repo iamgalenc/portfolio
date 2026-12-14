@@ -46,6 +46,7 @@ interface OSContextValue {
   toggleMaximize: (id: string) => void;
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
+  resizeWindow: (id: string, width: number, height: number) => void;
   restoreWindow: (id: string) => void;
   tileWindows: () => void;
   minimizeAllWindows: () => void;
@@ -71,6 +72,7 @@ const APP_TITLES: Record<AppId, string> = {
   contact: "Contact",
   terminal: "Terminal",
   files: "Files",
+  notes: "Scratchpad",
   monitor: "Monitor",
   settings: "Settings",
 };
@@ -119,8 +121,10 @@ function defaultWindow(app: AppId, index: number): WindowState {
 
 export function OSProvider({ children }: { children: ReactNode }) {
   const [windows, setWindows] = useState<WindowState[]>([]);
-  const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
+  const activeWindowId = windows.reduce<WindowState | null>((top, win) =>
+    !win.minimized && (!top || win.z > top.z) ? win : top, null)?.id ?? null;
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
@@ -138,19 +142,20 @@ export function OSProvider({ children }: { children: ReactNode }) {
 
   // Load saved settings
   useEffect(() => {
-    const stored = localStorage.getItem("centrinos-os-settings");
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        setSettings((prev) => ({ ...prev, ...parsed }));
-      } catch {}
-    }
+    try {
+      const stored = localStorage.getItem("centrinos-os-settings");
+      if (stored) {
+        const saved = JSON.parse(stored);
+        setSettings(prev => ({ ...prev, ...saved }));
+      }
+    } catch {}
+    setSettingsLoaded(true);
   }, []);
 
-  // Save settings
   useEffect(() => {
-    localStorage.setItem("centrinos-os-settings", JSON.stringify(settings));
-  }, [settings]);
+    if (!settingsLoaded) return;
+    try { localStorage.setItem("centrinos-os-settings", JSON.stringify(settings)); } catch {}
+  }, [settings, settingsLoaded]);
 
   // Viewport resize tracking
   useEffect(() => {
@@ -165,6 +170,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
   // Global keyboard shortcuts (Ctrl+K or Cmd+K for command palette)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!document.querySelector(".machine-body:not([inert])")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         soundFX.playClick(1.3);
@@ -181,14 +187,12 @@ export function OSProvider({ children }: { children: ReactNode }) {
       setWindows((prev) => {
         const existing = prev.find((w) => w.app === app && !w.minimized);
         if (existing) {
-          setActiveWindowId(existing.id);
           return prev.map((w) =>
             w.id === existing.id ? { ...w, z: ++zCounter } : w
           );
         }
         const minimized = prev.find((w) => w.app === app && w.minimized);
         if (minimized) {
-          setActiveWindowId(minimized.id);
           return prev.map((w) =>
             w.id === minimized.id
               ? { ...w, minimized: false, z: ++zCounter }
@@ -197,7 +201,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
         }
         const win = defaultWindow(app, prev.length);
         if (opts?.title) win.title = opts.title;
-        setActiveWindowId(win.id);
         return [...prev, win];
       });
     },
@@ -207,7 +210,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const closeWindow = useCallback((id: string) => {
     soundFX.playWindowClose();
     setWindows((prev) => prev.filter((w) => w.id !== id));
-    setActiveWindowId((cur) => (cur === id ? null : cur));
   }, []);
 
   const minimizeWindow = useCallback((id: string) => {
@@ -215,7 +217,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
     setWindows((prev) =>
       prev.map((w) => (w.id === id ? { ...w, minimized: true } : w))
     );
-    setActiveWindowId((cur) => (cur === id ? null : cur));
   }, []);
 
   const toggleMaximize = useCallback((id: string) => {
@@ -228,7 +229,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const focusWindow = useCallback((id: string) => {
-    setActiveWindowId(id);
     setWindows((prev) =>
       prev.map((w) => (w.id === id ? { ...w, z: ++zCounter } : w))
     );
@@ -247,63 +247,32 @@ export function OSProvider({ children }: { children: ReactNode }) {
         w.id === id ? { ...w, minimized: false, z: ++zCounter } : w
       )
     );
-    setActiveWindowId(id);
+  }, []);
+
+  const resizeWindow = useCallback((id: string, width: number, height: number) => {
+    setWindows(prev => prev.map(win => win.id === id ? { ...win, width, height } : win));
   }, []);
 
   // Tiling Window Manager helper
   const tileWindows = useCallback(() => {
     soundFX.playClick(1.3);
-    const screenW = typeof window !== "undefined" ? window.innerWidth : 1280;
-    const screenH = typeof window !== "undefined" ? window.innerHeight : 860;
-    const availH = screenH - 128; // top bar + dock
-
-    setWindows((prev) => {
-      const activeWins = prev.filter((w) => !w.minimized);
-      if (activeWins.length === 0) return prev;
-
-      if (activeWins.length === 1) {
-        return prev.map((w) =>
-          !w.minimized
-            ? { ...w, x: 16, y: 56, width: screenW - 32, height: availH, maximized: false }
-            : w
-        );
-      }
-
-      if (activeWins.length === 2) {
-        const halfW = Math.floor((screenW - 48) / 2);
-        return prev.map((w) => {
-          if (w.minimized) return w;
-          const idx = activeWins.findIndex((aw) => aw.id === w.id);
-          return {
-            ...w,
-            x: 16 + idx * (halfW + 16),
-            y: 56,
-            width: halfW,
-            height: availH,
-            maximized: false,
-          };
-        });
-      }
-
-      // 3+ windows: 2 column grid
-      const cols = 2;
-      const rows = Math.ceil(activeWins.length / cols);
-      const cellW = Math.floor((screenW - 48) / cols);
-      const cellH = Math.floor((availH - 12) / rows);
-
-      return prev.map((w) => {
-        if (w.minimized) return w;
-        const idx = activeWins.findIndex((aw) => aw.id === w.id);
-        const col = idx % cols;
-        const row = Math.floor(idx / cols);
-        return {
-          ...w,
-          x: 16 + col * (cellW + 16),
-          y: 56 + row * (cellH + 12),
-          width: cellW,
-          height: cellH,
-          maximized: false,
-        };
+    const area = document.querySelector<HTMLElement>(".work-area");
+    if (!area) return;
+    const { clientWidth: width, clientHeight: height } = area;
+    setWindows(prev => {
+      const visible = prev.filter(win => !win.minimized);
+      if (!visible.length) return prev;
+      const cols = visible.length === 1 ? 1 : Math.min(visible.length, Math.max(2, Math.round(Math.sqrt(visible.length * width / height))));
+      const rows = Math.ceil(visible.length / cols);
+      const gap = 8;
+      const cellWidth = Math.floor((width - gap * (cols + 1)) / cols);
+      const cellHeight = Math.floor((height - gap * (rows + 1)) / rows);
+      return prev.map(win => {
+        if (win.minimized) return win;
+        const index = visible.findIndex(item => item.id === win.id);
+        return { ...win, maximized: false, width: cellWidth, height: cellHeight,
+          x: gap + (index % cols) * (cellWidth + gap),
+          y: gap + Math.floor(index / cols) * (cellHeight + gap) };
       });
     });
   }, []);
@@ -311,7 +280,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const minimizeAllWindows = useCallback(() => {
     soundFX.playClick(0.7);
     setWindows((prev) => prev.map((w) => ({ ...w, minimized: true })));
-    setActiveWindowId(null);
   }, []);
 
   const restoreAllWindows = useCallback(() => {
@@ -322,7 +290,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const closeAllWindows = useCallback(() => {
     soundFX.playWindowClose();
     setWindows([]);
-    setActiveWindowId(null);
   }, []);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
@@ -348,6 +315,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       toggleMaximize,
       focusWindow,
       moveWindow,
+      resizeWindow,
       restoreWindow,
       tileWindows,
       minimizeAllWindows,
@@ -369,6 +337,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       toggleMaximize,
       focusWindow,
       moveWindow,
+      resizeWindow,
       restoreWindow,
       tileWindows,
       minimizeAllWindows,

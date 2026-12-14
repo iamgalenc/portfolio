@@ -5,7 +5,7 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="btn-ghost no-print"
+      className="document-print no-print"
     >
       Print / save as PDF
     </button>

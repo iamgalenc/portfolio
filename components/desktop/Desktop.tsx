@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
-import { FolderClosed, FileText, Film, Mail, Minus, Plus, PanelLeft, HardDrive, UserRound } from "lucide-react";
+import { FolderClosed, FileText, Film, Mail, Minus, Plus, PanelLeft, HardDrive, UserRound, NotebookPen } from "lucide-react";
 import { useOS } from "@/lib/os-context";
 import { profile, projects, videoWorks } from "@/lib/data";
 import TopBar from "./TopBar";
@@ -20,10 +20,11 @@ const entries = [
   { app: "videos", name: "Moving image", meta: videoWorks.length + " works", icon: Film },
   { app: "about", name: "About me", meta: "profile", icon: UserRound },
   { app: "contact", name: "Contact", meta: "address book", icon: Mail },
+  { app: "notes", name: "Scratchpad", meta: "text editor", icon: NotebookPen },
 ] as const;
 
 export default function Desktop() {
-  const { windows, settings, openApp } = useOS();
+  const { windows, settings, openApp, isMobile } = useOS();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [booting, setBooting] = useState(true);
   const [arriving, setArriving] = useState(false);
@@ -63,7 +64,7 @@ export default function Desktop() {
               </div>
 
               <div className="work-layout">
-                <MeshViewport />
+                <MeshViewport visible={!booting && !windows.some(win => !win.minimized && (win.maximized || isMobile))} />
                 <aside className="desk-directory">
                   <section className="directory-window">
                     <div className="directory-title"><span><PanelLeft size={15}/> File browser</span>

@@ -51,6 +51,7 @@ const APP_IDS = [
   "skills",
   "contact",
   "files",
+  "notes",
   "monitor",
   "settings",
 ] as const;

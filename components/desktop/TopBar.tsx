@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Monitor, Volume2, VolumeX } from "lucide-react";
 import { useOS } from "@/lib/os-context";
 
-export default function TopBar({ page = "Desktop" }: { page?: "Desktop" | "Projects" }) {
+export default function TopBar({ page = "Desktop" }: { page?: "Desktop" | "Projects" | "Résumé" | "Reading view" }) {
   const { settings, toggleSound, minimizeAllWindows } = useOS();
   const [time, setTime] = useState("");
   useEffect(() => {
@@ -24,7 +24,9 @@ export default function TopBar({ page = "Desktop" }: { page?: "Desktop" | "Proje
       )}
       <span className="bar-desktop"><Monitor size={15}/> {page}</span>
       <div className="bar-spacer" />
-      <Link className="reader-link" href="/portfolio">Reading view</Link>
+      {page === "Reading view" ? (
+        <Link className="reader-link" href="/resume">Résumé</Link>
+      ) : page !== "Résumé" && <Link className="reader-link" href="/portfolio">Reading view</Link>}
       <button className="sound-toggle" onClick={toggleSound} aria-label={settings.soundEnabled ? "Mute sound" : "Enable sound"} title={settings.soundEnabled ? "Mute sound" : "Enable sound"}>
         {settings.soundEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}
       </button>

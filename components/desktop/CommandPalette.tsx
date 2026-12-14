@@ -17,6 +17,7 @@ import {
   Layers,
   Mail,
   BriefcaseBusiness,
+  NotebookPen,
   Files,
   Settings,
 } from "lucide-react";
@@ -101,6 +102,7 @@ export default function CommandPalette() {
       ["experience", "Experience", BriefcaseBusiness],
       ["contact", "Contact", Mail],
       ["files", "Files", Files],
+      ["notes", "Scratchpad", NotebookPen],
       ["settings", "Settings", Settings],
     ] as const).map(([app, title, icon]) => ({
       id: `app-${app}`, title, subtitle: `Open ${title}`, group: "Windows", icon,

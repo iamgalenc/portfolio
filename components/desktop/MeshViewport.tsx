@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box, RotateCcw, Move } from "lucide-react";
+import { Box, RotateCcw, Move, Pause, Play } from "lucide-react";
+import { useOS } from "@/lib/os-context";
 
 type Point = [number, number, number];
 const TAU = Math.PI * 2;
-const rings = 100;
-const sides = 16;
+const rings = 80;
+const sides = 14;
 const startView = { x: -0.38, y: 0.16 };
-function center(t: number): Point {
-  const r = 1.55 + 0.72 * Math.cos(3 * t);
-  return [r * Math.cos(2 * t), r * Math.sin(2 * t), 0.93 * Math.sin(3 * t)];
-}
 function unit([x, y, z]: Point): Point {
   const length = Math.hypot(x, y, z);
   return [x / length, y / length, z / length];
@@ -21,37 +18,66 @@ function cross(a: Point, b: Point): Point {
 }
 
 // Parallel rings along a trefoil, stitched into quads for the plotter.
-const vertices: Point[] = [];
-for (let i = 0; i < rings; i++) {
-  const t = TAU * i / rings;
-  const p = center(t);
-  const next = center(t + 0.001);
-  const tangent = unit([next[0]-p[0], next[1]-p[1], next[2]-p[2]]);
-  const normal = unit(cross(tangent, [0, 0, 1]));
-  const binormal = cross(tangent, normal);
-  for (let j = 0; j < sides; j++) {
-    const angle = TAU * j / sides;
-    vertices.push(p.map((v, k) => v + 0.49 * (Math.cos(angle)*normal[k] + Math.sin(angle)*binormal[k])) as Point);
+function randomTrefoil(): Point[] {
+  const orbit = 1.38 + Math.random() * 0.24;
+  const lobe = 0.60 + Math.random() * 0.24;
+  const lift = 0.76 + Math.random() * 0.35;
+  const tube = 0.30 + Math.random() * 0.15;
+  const phase = Math.random() * TAU;
+  const vertices: Point[] = [];
+  function center(t: number): Point {
+    const radius = orbit + lobe * Math.cos(3 * t) + 0.16 * Math.cos(2 * t + phase);
+    return [radius * Math.cos(2 * t), radius * Math.sin(2 * t), lift * Math.sin(3 * t) + 0.17 * Math.sin(t + phase)];
   }
+  for (let i = 0; i < rings; i++) {
+    const t = TAU * i / rings;
+    const p = center(t);
+    const next = center(t + 0.001);
+    const tangent = unit([next[0]-p[0], next[1]-p[1], next[2]-p[2]]);
+    const normal = unit(cross(tangent, [0, 0, 1]));
+    const binormal = cross(tangent, normal);
+    for (let j = 0; j < sides; j++) {
+      const angle = TAU * j / sides;
+      vertices.push(p.map((v, k) => v + tube * (Math.cos(angle)*normal[k] + Math.sin(angle)*binormal[k])) as Point);
+    }
+  }
+  return vertices;
 }
-const faces = vertices.map((_, k) => {
+const faces = Array.from({ length: rings * sides }, (_, k) => {
   const row = Math.floor(k / sides);
   const col = k % sides;
   const next = (row + 1) % rings;
   return [k, row*sides + (col+1)%sides, next*sides + (col+1)%sides, next*sides+col];
 });
 
-export default function MeshViewport() {
+export default function MeshViewport({ visible }: { visible: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const angles = useRef({ ...startView });
   const repaint = useRef<() => void>(() => {});
   const [wire, setWire] = useState(false);
+  const { settings } = useOS();
+  const [playOverride, setPlayOverride] = useState<boolean | null>(null);
+  const [systemReduced, setSystemReduced] = useState(false);
+  const reduced = systemReduced || settings.reducedMotion;
+  const playing = playOverride ?? !reduced;
+  const model = useRef<{ from: Point[]; to: Point[]; elapsed: number } | null>(null);
+
+  useEffect(() => { setPlayOverride(null); }, [reduced]);
+
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setSystemReduced(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
+    const shape = model.current ??= { from: randomTrefoil(), to: randomTrefoil(), elapsed: 0 };
     function draw() {
       if (!el || !ctx) return;
       const w = el.clientWidth, h = el.clientHeight;
@@ -64,8 +90,14 @@ export default function MeshViewport() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const { x, y } = angles.current;
-      const scale = Math.min(w/5.85, h/5.65);
-      const projected = vertices.map(([a, b, c]): Point => {
+      const scale = Math.min(w, h) / 5.9;
+      const t = shape.elapsed / 8;
+      const blend = t * t * (3 - 2 * t);
+      const projected = shape.from.map(([ax, ay, az], index): Point => {
+        const [bx, by, bz] = shape.to[index];
+        const a = ax + (bx - ax) * blend;
+        const b = ay + (by - ay) * blend;
+        const c = az + (bz - az) * blend;
         const u = a*Math.cos(y) + c*Math.sin(y);
         const v = c*Math.cos(y) - a*Math.sin(y);
         const up = b*Math.cos(x) - v*Math.sin(x);
@@ -91,16 +123,43 @@ export default function MeshViewport() {
       }
     }
     let frame = 0;
-    function schedule() {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(draw);
+    let last = 0;
+    let inView = true;
+    function tick(now: number) {
+      frame = 0;
+      if (!visible || document.hidden || !inView) { last = 0; return; }
+      const running = playing;
+      if (!last || now - last >= 1000 / 30 || !running) {
+        const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+        if (running && !drag.current) {
+          angles.current.y += dt * 0.24;
+          shape.elapsed += dt;
+          if (shape.elapsed >= 8) {
+            shape.elapsed -= 8;
+            shape.from = shape.to;
+            shape.to = randomTrefoil();
+          }
+        }
+        draw();
+        last = now;
+      }
+      if (running) schedule();
     }
+    function schedule() { if (!frame) frame = requestAnimationFrame(tick); }
     repaint.current = schedule;
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
-    draw();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [wire]);
+    const intersection = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); });
+    intersection.observe(el);
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      intersection.disconnect();
+      document.removeEventListener("visibilitychange", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [wire, playing, visible]);
 
   return (
     <section className="plot" aria-label="Interactive trefoil model">
@@ -122,6 +181,9 @@ export default function MeshViewport() {
         onLostPointerCapture={() => { drag.current = null; }}
       />
       <div className="plot-tools"><span><Move size={14} /> Drag to rotate</span><div>
+        <button aria-label={playing ? "Pause animation" : "Play animation"} title={playing ? "Pause animation" : "Play animation"} onClick={() => setPlayOverride(!playing)}>
+          {playing ? <Pause size={15} /> : <Play size={15} />}
+        </button>
         <button aria-pressed={wire} onClick={() => setWire(!wire)}>Wireframe</button>
         <button aria-label="Reset model angle" title="Reset model angle" onClick={() => { angles.current = { ...startView }; repaint.current(); }}><RotateCcw size={15} /></button>
       </div></div>

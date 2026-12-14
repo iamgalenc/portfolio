@@ -18,6 +18,7 @@ export type AppId =
   | "contact"
   | "terminal"
   | "files"
+  | "notes"
   | "monitor"
   | "settings";
 
