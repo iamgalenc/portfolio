@@ -4,10 +4,10 @@
 
 /* ------------------------------------------------------------------
    centrinOS v2 — Swiss-industrial personal workspace
-   One palette, three typefaces, used deliberately:
+   Workspace typography:
      Instrument Sans  → everything readable (default)
      DM Mono          → technical metadata only (labels, timestamps, ids)
-     Instrument Serif → editorial accents (pull quotes, section markers)
+     Georgia          → editorial accents (pull quotes, section markers)
    ------------------------------------------------------------------ */
 :root {
   color-scheme: dark;
@@ -37,7 +37,7 @@
   /* Type System */
   --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, Consolas, monospace;
   --font-sans: var(--font-instrument-sans), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-display: Georgia, serif;
 }
 
 /* Optional themes — kept for people who like the old machine-room look. */

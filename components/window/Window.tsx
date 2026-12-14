@@ -28,7 +28,7 @@ export default function Window({ win }: Props) {
     focusWindow(win.id);
     if (isMobile || win.maximized) return;
     const target = e.target as HTMLElement;
-    if (!target.closest("[data-drag-handle]")) return;
+    if (target.closest("button") || !target.closest("[data-drag-handle]")) return;
     setDragging(true);
     dragOffset.current = { x: e.clientX - win.x, y: e.clientY - win.y };
     target.setPointerCapture(e.pointerId);
@@ -70,6 +70,7 @@ export default function Window({ win }: Props) {
       role="dialog"
       aria-label={win.title}
       aria-hidden={win.minimized}
+      inert={win.minimized}
     >
       <div
         data-drag-handle

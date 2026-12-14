@@ -16,7 +16,7 @@ export default function HomeApp() {
       <p className="body-copy mt-3 max-w-[54ch]">{profile.intro}</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Link href="/" className="btn-ghost text-[12.5px]">
+        <Link href="/portfolio" className="btn-ghost text-[12.5px]">
           Open the full site ↗
         </Link>
         <a href={profile.emailUrl} className="btn-quiet hover:text-[var(--os-text)]">

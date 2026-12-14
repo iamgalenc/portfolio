@@ -89,7 +89,7 @@ export default function ContextMenu({ x, y, onClose }: Props) {
 
         <div className="my-1 border-t border-[var(--os-border)]" />
         <Link
-          href="/"
+          href="/portfolio"
           className="flex items-center gap-2.5 px-2.5 py-1.5 text-[12.5px] text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-2)] hover:text-[var(--os-text)]"
           role="menuitem"
         >

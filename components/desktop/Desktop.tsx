@@ -1,100 +1,95 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
-import {
-  FolderKanban,
-  Mail,
-  User,
-  Terminal,
-  Video,
-  Layers,
-  Cpu,
-  Settings,
-  Folder,
-  Activity,
-  Home as HomeIcon,
-} from "lucide-react";
+import { FolderClosed, FileText, Film, Mail, Minus, Plus, PanelLeft, HardDrive, UserRound } from "lucide-react";
 import { useOS } from "@/lib/os-context";
+import { profile, projects, videoWorks } from "@/lib/data";
 import TopBar from "./TopBar";
 import Dock from "./Dock";
-import DesktopIcon from "./DesktopIcon";
-import DesktopWidgets from "./DesktopWidgets";
+import MeshViewport from "./MeshViewport";
+import BootScreen from "./BootScreen";
 import ContextMenu from "./ContextMenu";
 import CommandPalette from "./CommandPalette";
 import Window from "@/components/window/Window";
+import "./desktop.css";
+
+const entries = [
+  { app: "projects", name: "Projects", meta: projects.length + " projects", icon: FolderClosed },
+  { app: "videos", name: "Moving image", meta: videoWorks.length + " works", icon: Film },
+  { app: "about", name: "About me", meta: "profile", icon: UserRound },
+  { app: "contact", name: "Contact", meta: "address book", icon: Mail },
+] as const;
 
 export default function Desktop() {
-  const { windows, settings } = useOS();
+  const { windows, settings, openApp } = useOS();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [booting, setBooting] = useState(true);
+  const [directoryOpen, setDirectoryOpen] = useState(true);
+  const ready = useCallback(() => {
+    try { sessionStorage.setItem("centrinos-booted","1"); } catch {}
+    setBooting(false);
+  }, []);
 
-  function onContextMenu(e: React.MouseEvent) {
-    e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY });
-  }
+  // Preserve bookmarks to sections of the original document.
+  useEffect(() => {
+    const hash = location.hash;
+    if (["#work", "#laboratory", "#archive", "#contact", "#video"].includes(hash)) {
+      location.replace("/portfolio" + hash);
+    }
+  }, []);
 
   return (
-    <div
-      className={`os-shell select-none wallpaper-${settings.wallpaper || "graphite"}`}
-      onContextMenu={onContextMenu}
-    >
-      <TopBar />
+    <div className={`os-shell machine wallpaper-${settings.wallpaper}`}>
+      <div className="machine-body" inert={booting}>
+        <TopBar />
+        <main id="main" tabIndex={-1} className="work-area" onContextMenu={e => {
+          if ((e.target as Element).closest("a, input, textarea, [role=dialog]")) return;
+          e.preventDefault();
+          setMenu({ x:e.clientX, y:e.clientY });
+        }}>
+          <div className="work-scroll">
+            <div className="work-surface">
+              <div className="desk-mast">
+                <div><h1>centrinOS<span className="block-cursor" aria-hidden="true" /></h1>
+                <p>Galen Centrino’s workspace for data science and moving image.</p></div>
+                <span className="mast-path"><HardDrive size={16}/> /home/galen</span>
+              </div>
 
-      <main
-        id="main"
-        tabIndex={-1}
-        className="relative min-h-0 flex-1 overflow-hidden"
-      >
-        {/* Desktop shortcuts — quiet, no badges */}
-        <div className="relative z-10 flex w-fit flex-col gap-0.5 p-4 sm:p-6">
-          <DesktopIcon app="home" label="Home" icon={<HomeIcon size={17} />} />
-          <DesktopIcon
-            app="projects"
-            label="Projects"
-            icon={<FolderKanban size={17} />}
-          />
-          <DesktopIcon app="videos" label="Moving image" icon={<Video size={17} />} />
-          <DesktopIcon app="about" label="About" icon={<User size={17} />} />
-          <DesktopIcon app="skills" label="Skills" icon={<Layers size={17} />} />
-          <DesktopIcon app="experience" label="Experience" icon={<Cpu size={17} />} />
-          <DesktopIcon app="terminal" label="Terminal" icon={<Terminal size={17} />} />
-          <DesktopIcon app="files" label="Files" icon={<Folder size={17} />} />
-          <DesktopIcon app="monitor" label="Monitor" icon={<Activity size={17} />} />
-          <DesktopIcon app="contact" label="Contact" icon={<Mail size={17} />} />
-          <DesktopIcon app="settings" label="Settings" icon={<Settings size={17} />} />
-        </div>
-
-        {settings.showWidgets ? <DesktopWidgets /> : null}
-
-        {/* Windows */}
-        <div className="pointer-events-none absolute inset-0 z-20">
-          {windows.map((win) => (
-            <Window key={win.id} win={win} />
-          ))}
-        </div>
-
-        <AnimatePresence>
-          {menu ? (
-            <ContextMenu
-              x={menu.x}
-              y={menu.y}
-              onClose={() => setMenu(null)}
-            />
-          ) : null}
-        </AnimatePresence>
-
-        {/* Way back to the document version */}
-        <Link
-          href="/"
-          className="absolute bottom-3 right-3 z-10 hidden text-[11px] text-[var(--os-faint)] transition-colors hover:text-[var(--os-text)] sm:block"
-        >
-          ← Read the site instead
-        </Link>
-      </main>
-
-      <Dock />
-      <CommandPalette />
+              <div className="work-layout">
+                <MeshViewport />
+                <aside className="desk-directory">
+                  <section className="directory-window">
+                    <div className="directory-title"><span><PanelLeft size={15}/> File browser</span>
+                      <button aria-expanded={directoryOpen} aria-controls="desktop-directory" onClick={() => setDirectoryOpen(!directoryOpen)} aria-label={directoryOpen ? "Collapse file browser" : "Expand file browser"}>{directoryOpen ? <Minus size={16}/> : <Plus size={16}/>}</button>
+                    </div>
+                    {directoryOpen && <div id="desktop-directory">
+                      <div className="directory-path"><HardDrive size={14}/> home <b>/</b> galen <b>/</b></div>
+                      {entries.map(({ app, name, meta, icon: Icon }) => <button className="directory-entry" key={app} onClick={() => openApp(app)}>
+                        <Icon size={24} strokeWidth={1.45}/><span>{name}</span><small>{meta}</small>
+                      </button>)}
+                      <Link className="directory-entry" href="/resume"><FileText size={24} strokeWidth={1.45}/><span>Résumé</span><small>document</small></Link>
+                    </div>}
+                  </section>
+                  {settings.showWidgets && <div className="operator-note">
+                    <span className="note-caption">Desk note</span>
+                    <p>I’m on the second pass of my bike computer. This time I’m working on making the screen readable in direct sunlight.</p>
+                    <Link href="/projects/bikecomp">Open the bikecomp notebook</Link>
+                  </div>}
+                </aside>
+              </div>
+              <div className="desk-imprint"><span>{profile.location}</span><span>centrinOS / {profile.year}</span></div>
+            </div>
+          </div>
+          <div className="pointer-events-none absolute inset-0 z-20">{windows.map(win => <Window key={win.id} win={win}/>)}</div>
+          <AnimatePresence>{menu && <ContextMenu {...menu} onClose={() => setMenu(null)}/>}</AnimatePresence>
+        </main>
+        <Dock />
+        <CommandPalette />
+      </div>
+      {booting && <BootScreen reduced={settings.reducedMotion} onReady={ready}/>}
+      <noscript><a href="/portfolio" className="noscript-reading">Read Galen’s portfolio</a></noscript>
     </div>
   );
 }

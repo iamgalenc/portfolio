@@ -55,7 +55,7 @@ export default async function ProjectPage({
       <article>
         <div className="mx-auto max-w-[1180px] px-5 pt-10 lg:px-8 lg:pt-14">
           <Link
-            href="/#work"
+            href="/portfolio#work"
             className="meta transition-colors hover:text-[var(--os-text)]"
           >
             ← All work
@@ -191,7 +191,7 @@ export default async function ProjectPage({
               <div className="border-t border-[var(--os-border)] pt-4">
                 <p className="body-copy text-[12.5px]">
                   Want the longer version, or the notebook?{" "}
-                  <Link href="/#contact" className="link-underline">
+                  <Link href="/portfolio#contact" className="link-underline">
                     Ask me for it
                   </Link>
                   .

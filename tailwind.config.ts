@@ -27,8 +27,6 @@ const config: Config = {
       },
       fontFamily: {
         display: [
-          "var(--font-instrument-serif)",
-          "Instrument Serif",
           "Georgia",
           "serif",
         ],

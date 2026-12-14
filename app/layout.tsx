@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { OSProvider } from "@/lib/os-context";
 
@@ -10,26 +10,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
+const instrumentSans = localFont({
+  src: "./fonts/instrument-sans.woff2",
   variable: "--font-instrument-sans",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
-const dmMono = DM_Mono({
-  subsets: ["latin"],
+const dmMono = localFont({
+  src: "./fonts/dm-mono.woff2",
   variable: "--font-dm-mono",
-  display: "swap",
-  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -64,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${instrumentSans.variable} ${dmMono.variable}`}
+      className={`${instrumentSans.variable} ${dmMono.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased" suppressHydrationWarning>

@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { profile, socials } from "@/lib/data";
 
 const NAV = [
-  { href: "/#work", label: "Work" },
-  { href: "/#laboratory", label: "Laboratory" },
-  { href: "/#archive", label: "Archive" },
+  { href: "/portfolio#work", label: "Work" },
+  { href: "/portfolio#laboratory", label: "Laboratory" },
+  { href: "/portfolio#archive", label: "Archive" },
   { href: "/resume", label: "Résumé" },
 ];
 

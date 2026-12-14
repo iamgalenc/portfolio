@@ -89,8 +89,8 @@ let zCounter = 10;
 let windowCounter = 1;
 let pidCounter = 1042;
 
-function defaultWindow(app: AppId, index: number, isInitial = false): WindowState {
-  const id = isInitial ? `window-${app}-init` : `${app}-${Date.now()}-${++windowCounter}`;
+function defaultWindow(app: AppId, index: number): WindowState {
+  const id = `${app}-${Date.now()}-${++windowCounter}`;
   const base = {
     id,
     app,
@@ -100,12 +100,6 @@ function defaultWindow(app: AppId, index: number, isInitial = false): WindowStat
     z: ++zCounter,
     pid: ++pidCounter,
   };
-
-  // The first window is rendered during SSR, so its geometry must not depend
-  // on `window`. It is centred on mount by the effect in OSProvider.
-  if (isInitial) {
-    return { ...base, x: 64, y: 72, width: 900, height: 560 };
-  }
 
   const screenW = typeof window !== "undefined" ? window.innerWidth : 1280;
   const screenH = typeof window !== "undefined" ? window.innerHeight : 860;
@@ -124,12 +118,8 @@ function defaultWindow(app: AppId, index: number, isInitial = false): WindowStat
 }
 
 export function OSProvider({ children }: { children: ReactNode }) {
-  const [windows, setWindows] = useState<WindowState[]>(() => [
-    defaultWindow("home", 0, true),
-  ]);
-  const [activeWindowId, setActiveWindowId] = useState<string | null>(
-    () => "window-home-init"
-  );
+  const [windows, setWindows] = useState<WindowState[]>([]);
+  const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [isMobile, setIsMobile] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -161,20 +151,6 @@ export function OSProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("centrinos-os-settings", JSON.stringify(settings));
   }, [settings]);
-
-  // Centre the initial window once the real viewport is known.
-  useEffect(() => {
-    const width = Math.min(940, Math.max(340, window.innerWidth - 96));
-    const height = Math.min(620, Math.max(380, window.innerHeight - 168));
-    const x = Math.max(16, Math.round((window.innerWidth - width) / 2) - 40);
-    const y = Math.max(56, Math.round((window.innerHeight - height) / 2) - 20);
-
-    setWindows((prev) =>
-      prev.map((win) =>
-        win.id.endsWith("-init") ? { ...win, x, y, width, height } : win
-      )
-    );
-  }, []);
 
   // Viewport resize tracking
   useEffect(() => {

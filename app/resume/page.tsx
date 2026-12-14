@@ -209,7 +209,7 @@ export default function ResumePage() {
 
         <p className="meta mt-12 border-t border-[var(--os-border)] pt-4 text-[var(--os-faint)]">
           Last updated {profile.year} · Full project notes at{" "}
-          <a href="/#work" className="link-underline">
+          <a href="/portfolio#work" className="link-underline">
             galencentrino.com
           </a>
         </p>

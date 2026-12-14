@@ -4,7 +4,7 @@ import { useOS, type OSTheme } from "@/lib/os-context";
 import { soundFX } from "@/lib/sound-fx";
 
 const THEMES: { id: OSTheme; label: string; note: string }[] = [
-  { id: "mono", label: "Studio", note: "Graphite and citrus — the default" },
+  { id: "mono", label: "Studio", note: "Silver and vermilion" },
   { id: "matrix", label: "Terminal green", note: "Phosphor reading mode" },
   { id: "amber", label: "Amber CRT", note: "Warm, low contrast" },
   { id: "acid", label: "Acid", note: "Lime on near-black" },
@@ -80,8 +80,8 @@ export default function SettingsApp() {
         </h2>
         <div className="mt-1">
           <Toggle
-            label="Desktop widgets"
-            note="Profile card and current work on the desktop"
+            label="Desk note"
+            note="Show the current project on the desktop"
             checked={settings.showWidgets}
             onChange={(value) => updateSettings({ showWidgets: value })}
           />

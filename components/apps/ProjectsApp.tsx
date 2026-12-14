@@ -26,7 +26,7 @@ export default function ProjectsApp() {
           <p className="kicker">Projects</p>
           <h1 className="display-lg mt-2">{counts.projects} things, mostly finished.</h1>
         </div>
-        <Link href="/#work" className="btn-ghost shrink-0 text-[12px]">
+        <Link href="/portfolio#work" className="btn-ghost shrink-0 text-[12px]">
           Read on the site ↗
         </Link>
       </div>

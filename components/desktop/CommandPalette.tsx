@@ -15,7 +15,10 @@ import {
   ExternalLink,
   Cpu,
   Layers,
-  ArrowRight,
+  Mail,
+  BriefcaseBusiness,
+  Files,
+  Settings,
 } from "lucide-react";
 import { useOS } from "@/lib/os-context";
 import { profile, projects, videoWorks } from "@/lib/data";
@@ -93,10 +96,20 @@ export default function CommandPalette() {
       icon: Cpu,
       action: () => openApp("monitor"),
     },
+    ...([
+      ["about", "About me", User],
+      ["experience", "Experience", BriefcaseBusiness],
+      ["contact", "Contact", Mail],
+      ["files", "Files", Files],
+      ["settings", "Settings", Settings],
+    ] as const).map(([app, title, icon]) => ({
+      id: `app-${app}`, title, subtitle: `Open ${title}`, group: "Windows", icon,
+      action: () => openApp(app),
+    })),
     {
       id: "theme-studio",
       title: "Theme: Studio",
-      subtitle: "Graphite and citrus (default)",
+      subtitle: "Silver and vermilion",
       group: "Appearance",
       icon: Palette,
       action: () => updateSettings({ theme: "mono" }),
@@ -213,6 +226,8 @@ export default function CommandPalette() {
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: settings.reducedMotion ? 0 : 0.1 }}
           onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-label="Launcher"
           className="w-full max-w-xl overflow-hidden border border-[var(--os-border-strong)] bg-[var(--os-surface)] shadow-[var(--os-shadow)]"
         >
           <div className="flex items-center gap-3 border-b border-[var(--os-border)] px-4 py-3">
@@ -272,10 +287,6 @@ export default function CommandPalette() {
                     <span className="kicker shrink-0 text-[9px]">
                       {item.group}
                     </span>
-                    <ArrowRight
-                      size={12}
-                      className={isSelected ? "opacity-60" : "opacity-0"}
-                    />
                   </button>
                 );
               })
