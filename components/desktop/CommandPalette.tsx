@@ -21,7 +21,7 @@ import {
   Box,
   Files,
   Settings,
-} from "lucide-react";
+} from "@/components/DotIcons";
 import { useOS } from "@/lib/os-context";
 import { profile, projects, videoWorks } from "@/lib/data";
 
@@ -32,6 +32,7 @@ export default function CommandPalette() {
     openApp,
     settings,
     updateSettings,
+    tileWindows,
     toggleSound,
   } = useOS();
 
@@ -68,7 +69,7 @@ export default function CommandPalette() {
     },
     {
       id: "app-videos",
-      title: "Moving image",
+      title: "Video",
       subtitle: `${videoWorks.length} editing and shooting credits`,
       group: "Windows",
       icon: Video,
@@ -110,45 +111,14 @@ export default function CommandPalette() {
       id: `app-${app}`, title, subtitle: `Open ${title}`, group: "Windows", icon,
       action: () => openApp(app),
     })),
+    ...(["system", "light", "dark"] as const).map(theme => ({
+      id: `theme-${theme}`, title: `Theme: ${theme}`,
+      subtitle: theme === "system" ? "Follow device appearance" : `Use ${theme} mode`,
+      group: "Appearance", icon: Palette, action: () => updateSettings({ theme }),
+    })),
     {
-      id: "theme-studio",
-      title: "Theme: Studio",
-      subtitle: "Silver and vermilion",
-      group: "Appearance",
-      icon: Palette,
-      action: () => updateSettings({ theme: "mono" }),
-    },
-    {
-      id: "theme-matrix",
-      title: "Theme: Terminal green",
-      subtitle: "Phosphor green",
-      group: "Appearance",
-      icon: Palette,
-      action: () => updateSettings({ theme: "matrix" }),
-    },
-    {
-      id: "theme-amber",
-      title: "Theme: Amber CRT",
-      subtitle: "Warm amber",
-      group: "Appearance",
-      icon: Palette,
-      action: () => updateSettings({ theme: "amber" }),
-    },
-    {
-      id: "theme-acid",
-      title: "Theme: Acid",
-      subtitle: "Lime on black",
-      group: "Appearance",
-      icon: Palette,
-      action: () => updateSettings({ theme: "acid" }),
-    },
-    {
-      id: "theme-cobalt",
-      title: "Theme: Cobalt",
-      subtitle: "Muted blue",
-      group: "Appearance",
-      icon: Palette,
-      action: () => updateSettings({ theme: "cobalt" }),
+      id: "tile-windows", title: "Tile windows", subtitle: "Arrange the open windows",
+      group: "System", icon: Layers, action: tileWindows,
     },
     {
       id: "toggle-sound",
@@ -163,7 +133,7 @@ export default function CommandPalette() {
     ...projects.map((project) => ({
       id: `project-${project.id}`,
       title: project.name,
-      subtitle: `${project.year} · ${project.kind}`,
+      subtitle: `${project.year} / ${project.kind}`,
       group: "Projects",
       icon: FolderKanban,
       action: () => router.push(`/projects/${project.id}`),
@@ -235,7 +205,7 @@ export default function CommandPalette() {
           className="w-full max-w-xl overflow-hidden border border-[var(--os-border-strong)] bg-[var(--os-surface)] shadow-[var(--os-shadow)]"
         >
           <div className="flex items-center gap-3 border-b border-[var(--os-border)] px-4 py-3">
-            <Search size={15} className="shrink-0 text-[var(--os-muted)]" />
+            <Search size={18} className="shrink-0 text-[var(--os-muted)]" />
             <input
               ref={inputRef}
               type="text"
@@ -273,7 +243,6 @@ export default function CommandPalette() {
                     }`}
                   >
                     <Icon
-                      size={14}
                       className={
                         isSelected
                           ? "text-[var(--os-accent)]"
@@ -298,7 +267,7 @@ export default function CommandPalette() {
           </div>
 
           <div className="flex items-center justify-between border-t border-[var(--os-border)] px-4 py-2 text-[11px] text-[var(--os-faint)]">
-            <span className="font-mono">↑↓ navigate · enter select</span>
+            <span className="font-mono">↑↓ navigate / enter select</span>
             <span className="font-mono">{filtered.length} results</span>
           </div>
         </motion.div>

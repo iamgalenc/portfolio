@@ -35,7 +35,7 @@ const COMMANDS = [
   "now",
   "whoami",
   "contact",
-  "theme <studio|green|amber|acid|cobalt>",
+  "theme <system|light|dark>",
   "site",
   "clear",
 ];
@@ -59,12 +59,27 @@ export default function TerminalApp() {
   const { openApp, updateSettings, settings } = useOS();
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>([]);
+  const [starting, setStarting] = useState(!settings.reducedMotion);
   const [showBanner, setShowBanner] = useState(true);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node || !starting) return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      node.dataset.boot = "running";
+      timer = window.setTimeout(() => setStarting(false), 1900);
+    });
+    observer.observe(node);
+    return () => { observer.disconnect(); clearTimeout(timer); };
+  }, [starting]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -241,13 +256,7 @@ export default function TerminalApp() {
 
       case "theme": {
         const map: Record<string, OSTheme> = {
-          studio: "mono",
-          mono: "mono",
-          green: "matrix",
-          matrix: "matrix",
-          amber: "amber",
-          acid: "acid",
-          cobalt: "cobalt",
+          system: "system", light: "light", dark: "dark",
         };
         const next = map[arg.toLowerCase()];
         if (next) {
@@ -315,10 +324,18 @@ export default function TerminalApp() {
   return (
     <div
       className="shell-console"
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => { setStarting(false); inputRef.current?.focus(); }}
     >
       <div ref={scrollRef} className="shell-history no-scrollbar">
-        {showBanner && <TerminalBanner />}
+        {starting ? (
+          <div className="shell-start" aria-label="Starting terminal">
+            <p>centrinOS / tty1</p>
+            <p>login: galen</p>
+            <p>[ ok ] Mounted /home/galen</p>
+            <p>[ ok ] Loaded shell commands</p>
+            <p>galen@centrinOS:~$ help<span>_</span></p>
+          </div>
+        ) : showBanner && <TerminalBanner />}
         {lines.map((line, index) => (
           <div
             key={`${index}-${line.text}`}
@@ -345,10 +362,11 @@ export default function TerminalApp() {
         ))}
       </div>
 
-      <div className="shell-input">
+      <div className="shell-input" data-starting={starting}>
         <span>galen@centrinOS:~$</span>
         <input
           ref={inputRef}
+          onFocus={() => setStarting(false)}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}

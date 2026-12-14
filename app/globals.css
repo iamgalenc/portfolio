@@ -2,37 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ------------------------------------------------------------------
-   centrinOS v2 — Swiss-industrial personal workspace
-   Workspace typography:
-     Instrument Sans  → everything readable (default)
-     DM Mono          → technical metadata only (labels, timestamps, ids)
-     Georgia          → editorial accents (pull quotes, section markers)
-   ------------------------------------------------------------------ */
 :root {
-  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
-
-  /* THEME: STUDIO (DEFAULT) */
-  --os-bg: #141414;
-  --os-surface: #202020;
-  --os-surface-2: #1a1a1a;
-  --os-surface-3: #262626;
-
-  --os-border: #414141;
-  --os-border-strong: #565656;
-  --os-border-ink: #e9e7e2;
-  --os-accent: #d5e64c;
-  --os-accent-fg: #141414;
-
-  --os-text: #e9e7e2;
-  --os-body: #c7c5bf;
-  --os-muted: #918e87;
-  --os-faint: #6b6963;
-
-  --os-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
-  --os-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --os-shadow-hard: 6px 6px 0 #0b0b0b;
+  color-scheme: light;
+  --desk:#e9e8e4; --paper:#f2f1ed; --ink:#1d1e1e;
+  --line:#afafaa; --rule:#a6a6a2; --muted-ink:#555653;
+  --frame:#343433; --titlebar:linear-gradient(#e6e5e1,#dcdcd8);
+  --signal:#ff623a;
+  --os-bg:var(--paper); --os-text:var(--ink); --os-body:#393a38;
+  --os-surface:#e6e5e1; --os-surface-2:#dbdbd7; --os-surface-3:#c9c9c5;
+  --os-border:#b3b4b0; --os-border-strong:#666765; --os-border-ink:var(--ink);
+  --os-muted:var(--muted-ink); --os-faint:#60615f; --os-accent:#a2361b; --os-accent-fg:#fff;
+  --os-shadow:0 12px 24px #191a171e,0 2px 4px #1112;
+  --os-shadow-sm:0 1px 2px #1213101a;
+  --os-shadow-hard:var(--os-shadow);
 
   /* Type System */
   --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, Consolas, monospace;
@@ -40,71 +23,16 @@
   --font-display: Georgia, serif;
 }
 
-/* Optional themes — kept for people who like the old machine-room look. */
-[data-theme="matrix"] {
-  --os-bg: #0b0f0c;
-  --os-surface: #131a15;
-  --os-surface-2: #0f1511;
-  --os-surface-3: #1b241d;
-  --os-border: #33463a;
-  --os-border-strong: #46604f;
-  --os-border-ink: #d8f3e2;
-  --os-accent: #6ee7a0;
-  --os-accent-fg: #0b0f0c;
-  --os-text: #d8f3e2;
-  --os-body: #a9c9b6;
-  --os-muted: #7d9a88;
-  --os-faint: #5b7263;
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --desk:#141515; --paper:#252626; --ink:#f2f1ed;
+  --line:#656664; --rule:#535553; --muted-ink:#bbbcb8;
+  --frame:#777876; --titlebar:linear-gradient(#393a39,#313231);
+  --os-body:#dadad7; --os-surface:#303130; --os-surface-2:#3b3c3b; --os-surface-3:#494a49;
+  --os-border:#50514f; --os-border-strong:#8d8e8b;
+  --os-faint:#b0b1ad; --os-accent:#ff9378; --os-accent-fg:#191a19;
+  --os-shadow:0 12px 26px #0005,0 2px 4px #0004;
 }
-
-[data-theme="amber"] {
-  --os-bg: #12100a;
-  --os-surface: #1b1810;
-  --os-surface-2: #16130c;
-  --os-surface-3: #241f14;
-  --os-border: #453c26;
-  --os-border-strong: #5d5134;
-  --os-border-ink: #f2e6c8;
-  --os-accent: #f5b942;
-  --os-accent-fg: #12100a;
-  --os-text: #f2e6c8;
-  --os-body: #cbbfa2;
-  --os-muted: #a1937a;
-  --os-faint: #75694f;
-}
-
-[data-theme="acid"] {
-  --os-bg: #0f120b;
-  --os-surface: #171b10;
-  --os-surface-2: #131709;
-  --os-surface-3: #1f2615;
-  --os-border: #3d4a28;
-  --os-border-strong: #536438;
-  --os-border-ink: #edf5d2;
-  --os-accent: #d5e64c;
-  --os-accent-fg: #0f120b;
-  --os-text: #edf5d2;
-  --os-body: #bcc9a3;
-  --os-muted: #8d9a78;
-  --os-faint: #64705a;
-}
-
-[data-theme="cobalt"] {
-  --os-bg: #0c1119;
-  --os-surface: #141b26;
-  --os-surface-2: #101620;
-  --os-surface-3: #1b2432;
-  --os-border: #2c3a4e;
-  --os-border-strong: #3e5069;
-  --os-border-ink: #dce7f5;
-  --os-accent: #7cc4ff;
-  --os-accent-fg: #0c1119;
-  --os-text: #dce7f5;
-  --os-body: #b3c2d4;
-  --os-muted: #8697ab;
-  --os-faint: #62717f;
-}
-
 
 /* ------------------------------------------------------------------
    BASE
@@ -468,33 +396,6 @@ samp {
 .os-stat { font-family: var(--font-sans); font-weight: 600; font-size: 1.9rem; line-height: 1; letter-spacing: -0.03em; color: var(--os-text); font-variant-numeric: tabular-nums; }
 .os-stat-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--os-muted); }
 .os-input { background: transparent; color: var(--os-text); border: none; outline: none; font-size: 14px; }
-
-/* ------------------------------------------------------------------
-   WALLPAPERS — quiet and engineered
-   ------------------------------------------------------------------ */
-.wallpaper-graphite,
-.wallpaper-grid,
-.wallpaper-dots,
-.wallpaper-solid {
-  background-color: var(--os-bg);
-}
-
-.wallpaper-graphite {
-  background-image: radial-gradient(rgba(233, 231, 226, 0.07) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-
-.wallpaper-grid {
-  background-image:
-    linear-gradient(rgba(233, 231, 226, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(233, 231, 226, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.wallpaper-dots {
-  background-image: radial-gradient(rgba(213, 230, 76, 0.16) 1.5px, transparent 1.5px);
-  background-size: 18px 18px;
-}
 
 .window-active {
   border-color: var(--os-border-strong) !important;

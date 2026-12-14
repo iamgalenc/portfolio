@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Monitor, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
+import { Volume2, VolumeX, Wifi, WifiOff } from "@/components/DotIcons";
 import { useOS } from "@/lib/os-context";
 
 export default function TopBar({ page = "Desktop" }: { page?: "Desktop" | "Projects" | "Résumé" | "Reading view" }) {
@@ -46,17 +46,21 @@ export default function TopBar({ page = "Desktop" }: { page?: "Desktop" | "Proje
           <button onClick={() => openApp("about")}>[ About ]</button>
           <button onClick={() => openApp("contact")}>[ Contact ]</button>
         </nav>
-      ) : <span className="bar-desktop"><Monitor size={15}/> {page}</span>}
+      ) : (
+        <nav aria-label="Site navigation" className="desk-navigation">
+          <Link href="/">[ Desktop ]</Link>
+          <Link href="/projects">[ Work ]</Link>
+          <Link href="/portfolio#profile">[ About ]</Link>
+          <Link href="/portfolio#contact">[ Contact ]</Link>
+        </nav>
+      )}
       <div className="bar-spacer" />
-      {page === "Reading view" ? (
-        <Link className="reader-link" href="/resume">Résumé</Link>
-      ) : page !== "Desktop" && page !== "Résumé" && <Link className="reader-link" href="/portfolio">Reading view</Link>}
-      {page === "Desktop" && <span className="network-state" title={online ? "Online" : "Offline"}>
+      <span className="network-state" title={online ? "Online" : "Offline"}>
         <span>{quarter}</span>
         {online ? <Wifi size={18} aria-label="Online" /> : <WifiOff size={18} aria-label="Offline" />}
-      </span>}
+      </span>
       <button className="sound-toggle" onClick={toggleSound} aria-label={settings.soundEnabled ? "Mute sound" : "Enable sound"} title={settings.soundEnabled ? "Mute sound" : "Enable sound"}>
-        {settings.soundEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}
+        {settings.soundEnabled ? <Volume2 size={18}/> : <VolumeX size={18}/>}
       </button>
       <span className="machine-clock" aria-label={`Malang time ${time}`}>{time || "--:--"} WIB</span>
     </header>

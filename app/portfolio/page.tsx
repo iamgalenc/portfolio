@@ -35,6 +35,7 @@ export default function ReadingView() {
         <nav className="reader-index" aria-label="Contents">
           <h2>Contents</h2>
           {chapters.map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}
+          <Link href="/resume">Résumé</Link>
         </nav>
         <article className="reader-text">
           <header id="profile" className="reader-profile">

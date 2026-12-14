@@ -12,7 +12,7 @@ import {
 import type { AppId } from "./data";
 import { soundFX } from "./sound-fx";
 
-export type OSTheme = "mono" | "matrix" | "amber" | "acid" | "cobalt";
+export type OSTheme = "system" | "light" | "dark";
 
 export interface WindowState {
   id: string;
@@ -80,8 +80,8 @@ const APP_TITLES: Record<AppId, string> = {
   settings: "Settings",
 };
 
-const DEFAULT_SETTINGS: Settings = {
-  theme: "mono",
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "system",
   wallpaper: "graphite",
   soundEnabled: false,
   showWidgets: true,
@@ -145,12 +145,18 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const [isMobile, setIsMobile] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
-  // Sync theme attribute to <html>
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.setAttribute("data-theme", settings.theme);
-    }
-  }, [settings.theme]);
+    if (!settingsLoaded) return;
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme = settings.theme === "system"
+        ? (system.matches ? "dark" : "light") : settings.theme;
+    };
+    apply();
+    if (settings.theme !== "system") return;
+    system.addEventListener("change", apply);
+    return () => system.removeEventListener("change", apply);
+  }, [settings.theme, settingsLoaded]);
 
   // Sync sound engine state
   useEffect(() => {
@@ -163,7 +169,10 @@ export function OSProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem("centrinos-os-settings");
       if (stored) {
         const saved = JSON.parse(stored);
-        setSettings(prev => ({ ...prev, ...saved }));
+        const theme = saved.theme === "mono" ? "light"
+          : ["matrix", "amber", "acid", "cobalt"].includes(saved.theme) ? "dark"
+          : ["dark", "light"].includes(saved.theme) ? saved.theme : "system";
+        setSettings(prev => ({ ...prev, ...saved, theme }));
       }
     } catch {}
     setSettingsLoaded(true);
@@ -233,7 +242,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     soundFX.playClick(1.2);
     setWindows((prev) =>
       prev.map((w) =>
-        w.id === id ? { ...w, maximized: !w.maximized } : w
+        w.id === id ? { ...w, maximized: !w.maximized, z: ++zCounter } : w
       )
     );
   }, []);

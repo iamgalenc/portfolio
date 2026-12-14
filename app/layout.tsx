@@ -56,6 +56,16 @@ export default function RootLayout({
       className={`${instrumentSans.variable} ${dmMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          (() => {
+            let theme;
+            try { theme = JSON.parse(localStorage.getItem("centrinos-os-settings"))?.theme } catch {}
+            const dark = theme === "dark" || (theme !== "light" && theme !== "mono" && matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+          })();
+        ` }} />
+      </head>
       <body className="antialiased" suppressHydrationWarning>
         <a href="#main" className="skip-link">
           Skip to content

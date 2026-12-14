@@ -5,11 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "resume:pdf": "node scripts/export-resume.mjs",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
-    "lucide-react": "^0.469.0",
     "motion": "^12.0.6",
     "next": "^15.1.6",
     "react": "^19.0.0",

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText, HardDrive } from "lucide-react";
+import { ProjectArt } from "@/components/apps/ViewerApp";
+import { HardDrive } from "@/components/DotIcons";
 import { profile, projectBySlug, projects, projectTiers } from "@/lib/data";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -37,7 +38,7 @@ export default async function ProjectPage({ params }: PageProps) {
   return (
     <article className="project-file">
       <nav className="file-location" aria-label="File path">
-        <HardDrive size={15} aria-hidden="true" />
+        <HardDrive size={18} aria-hidden="true" />
         <Link href="/">/home/galen</Link>
         <span aria-hidden="true">/</span>
         <Link href="/projects">projects</Link>
@@ -45,12 +46,12 @@ export default async function ProjectPage({ params }: PageProps) {
         <span aria-current="page">{project.id}</span>
       </nav>
       <header className="file-heading">
-        <h1>{project.name}<span className="file-cursor" aria-hidden="true" /></h1>
+        <ProjectArt index={index} />
+        <h1>{project.name}</h1>
         <p>{project.oneLiner}</p>
       </header>
       <div className="notebook-layout">
         <div className="notebook-page">
-          <div className="catalog-title"><FileText size={16} /> Project notes</div>
           <div className="notebook-prose">
             {project.image && <Image src={project.image} alt={project.name} width={900} height={560} className="notebook-image" />}
             {project.story && <section><h2>Why I built it</h2><p>{project.story}</p></section>}

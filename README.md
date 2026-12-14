@@ -14,7 +14,7 @@ Also generated as static HTML:
 - `/resume` — printable résumé
 
 Built with Next.js (static export), React, TypeScript, Tailwind CSS, Motion and
-Lucide React. Fonts: Instrument Sans, Instrument Serif, DM Mono.
+custom dot-matrix SVG icons. The interface uses Instrument Sans and DM Mono.
 
 ## Getting started
 
@@ -24,7 +24,10 @@ Node.js 18.17+.
 npm install
 npm run dev     # http://localhost:3000
 npm run build   # static export to ./out
+npm run resume:pdf  # after editing the resume, regenerate the PDF from ./out with Chrome
 ```
+
+After changing the résumé, build first and run `npm run resume:pdf`. It writes `public/Galen-Centrino-Resume.pdf` and updates the local export. Set `CHROME_PATH` if Chrome is installed outside its default location. Commit the updated PDF alongside the content.
 
 ## Structure
 

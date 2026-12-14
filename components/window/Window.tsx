@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "motion/react";
-import { Copy, Grip, Minus, Square, X } from "lucide-react";
+import { motion, useIsPresent } from "motion/react";
+import { Copy, Grip, Minus, Square, X } from "@/components/DotIcons";
 import type { AppId } from "@/lib/data";
 import type { WindowState } from "@/lib/os-context";
 import { useOS } from "@/lib/os-context";
@@ -10,7 +10,7 @@ import { appComponents } from "@/lib/apps";
 
 const captions: Partial<Record<AppId, string>> = {
   terminal: ">_ terminal  /  galen@centrinOS:~",
-  viewer: "viewer  /  city.mesh",
+  viewer: "viewer  /  3D studies",
   projects: "/work  /  projects",
   about: "/about  /  profile",
   contact: "/contact  /  get in touch",
@@ -25,6 +25,7 @@ export default function Window({ win }: Props) {
     useOS();
   const frame = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ mode: "move" | "resize"; x: number; y: number; width: number; height: number; left: number; top: number } | null>(null);
+  const present = useIsPresent();
   const active = activeWindowId === win.id;
   const AppComponent = appComponents[win.app];
 
@@ -77,10 +78,15 @@ export default function Window({ win }: Props) {
       ref={frame}
       data-app={win.app}
       data-arranged={win.arranged && !win.maximized}
+      data-minimized={win.minimized}
       data-full={win.maximized || (isMobile && !win.arranged)}
       data-active={active}
       initial={{ opacity: 0, scale: 0.99 }}
       animate={{ opacity: win.minimized ? 0 : 1, scale: win.minimized ? 0.98 : 1 }}
+      exit={{
+        opacity: 0, scale: .94, y: 12,
+        transition: { duration: reduced || win.minimized ? 0 : .2, ease: [.4, 0, .7, .3] },
+      }}
       transition={{ duration, ease: "easeOut" }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -100,8 +106,8 @@ export default function Window({ win }: Props) {
       }}
       role="dialog"
       aria-label={win.title}
-      aria-hidden={win.minimized}
-      inert={win.minimized}
+      aria-hidden={win.minimized || !present}
+      inert={win.minimized || !present}
     >
       <div
         data-drag-handle
@@ -124,7 +130,7 @@ export default function Window({ win }: Props) {
             aria-label="Minimise"
             className="grid h-7 w-7 place-items-center text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-3)] hover:text-[var(--os-text)]"
           >
-            <Minus size={13} />
+            <Minus size={14} />
           </button>
           {(!isMobile || win.arranged) && <button
             onClick={(e) => {
@@ -134,7 +140,7 @@ export default function Window({ win }: Props) {
             aria-label={win.maximized ? "Restore size" : "Maximise"}
             className="grid h-7 w-7 place-items-center text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-3)] hover:text-[var(--os-text)]"
           >
-            {win.maximized ? <Copy size={11} /> : <Square size={11} />}
+            {win.maximized ? <Copy size={14} /> : <Square size={14} />}
           </button>}
           <button
             onClick={(e) => {
@@ -162,7 +168,7 @@ export default function Window({ win }: Props) {
           event.preventDefault();
           moveWindow(win.id, node.offsetLeft, node.offsetTop);
           sizeTo(node.offsetWidth + step[0], node.offsetHeight + step[1], node.offsetLeft, node.offsetTop);
-        }}><Grip size={12} aria-hidden="true" /></button>}
+        }}><Grip size={14} aria-hidden="true" /></button>}
     </motion.div>
   );
 }

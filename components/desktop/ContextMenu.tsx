@@ -11,7 +11,7 @@ import {
   Search,
   Volume2,
   CornerDownLeft,
-} from "lucide-react";
+} from "@/components/DotIcons";
 import { useOS } from "@/lib/os-context";
 
 interface Props {
@@ -77,7 +77,7 @@ export default function ContextMenu({ x, y, onClose }: Props) {
             className="flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left text-[12.5px] text-[var(--os-body)] transition-colors hover:bg-[var(--os-surface-2)] hover:text-[var(--os-text)]"
             role="menuitem"
           >
-            <item.icon size={13} className="text-[var(--os-muted)]" />
+            <item.icon className="text-[var(--os-muted)]" />
             <span className="flex-1">{item.label}</span>
             {item.hint ? (
               <span className="font-mono text-[10px] text-[var(--os-faint)]">
@@ -93,7 +93,7 @@ export default function ContextMenu({ x, y, onClose }: Props) {
           className="flex items-center gap-2.5 px-2.5 py-1.5 text-[12.5px] text-[var(--os-muted)] transition-colors hover:bg-[var(--os-surface-2)] hover:text-[var(--os-text)]"
           role="menuitem"
         >
-          <CornerDownLeft size={13} />
+          <CornerDownLeft />
           Back to the site
         </Link>
       </motion.div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileText, FolderOpen, HardDrive } from "lucide-react";
+import { HardDrive } from "@/components/DotIcons";
 import { projects, projectTiers, type ProjectTier } from "@/lib/data";
 import "./projects.css";
 import { ProjectArt } from "./ViewerApp";
@@ -52,14 +52,13 @@ export default function ProjectsApp({ standalone = false }: { standalone?: boole
   return (
     <div className="project-browser browser-page">
       <div className="file-location">
-        <HardDrive size={15} aria-hidden="true" />
+        <HardDrive size={18} aria-hidden="true" />
         <span>/home/galen/projects</span>
       </div>
       <header className="file-heading">
-        <h1>Projects<span className="file-cursor" aria-hidden="true" /></h1>
+        <h1>Work.</h1>
       </header>
       <div className="catalog-window">
-        <div className="catalog-title"><FolderOpen size={16} /> File directory</div>
         <div className="catalog-filters" role="group" aria-label="Filter projects">
           {filters.map(({ id, label }) => (
             <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -71,7 +70,7 @@ export default function ProjectsApp({ standalone = false }: { standalone?: boole
           {visible.map(project => (
             <li key={project.id}>
               <Link href={`/projects/${project.id}`} className="file-row">
-                <FileText size={20} aria-hidden="true" />
+                <ProjectArt index={projects.indexOf(project)} />
                 <span className="file-description">
                   <strong>{project.name}</strong>
                   <span>{project.oneLiner}</span>

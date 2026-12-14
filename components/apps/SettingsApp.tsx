@@ -1,15 +1,13 @@
 "use client";
 
-import { useOS, type OSTheme } from "@/lib/os-context";
-import { soundFX } from "@/lib/sound-fx";
+import { useOS, DEFAULT_SETTINGS } from "@/lib/os-context";
+import { Monitor, Sun, Moon } from "@/components/DotIcons";
 
-const THEMES: { id: OSTheme; label: string; note: string }[] = [
-  { id: "mono", label: "Studio", note: "Paper and graphite" },
-  { id: "matrix", label: "Terminal green", note: "Phosphor reading mode" },
-  { id: "amber", label: "Amber CRT", note: "Warm, low contrast" },
-  { id: "acid", label: "Acid", note: "Lime on near-black" },
-  { id: "cobalt", label: "Cobalt", note: "Muted blue" },
-];
+const THEMES = [
+  { id: "system", label: "System", Icon: Monitor },
+  { id: "light", label: "Light", Icon: Sun },
+  { id: "dark", label: "Dark", Icon: Moon },
+] as const;
 
 const WALLPAPERS = ["graphite", "grid", "dots", "solid"];
 
@@ -18,41 +16,20 @@ export default function SettingsApp() {
 
   return (
     <div className="p-5 sm:p-7">
-      <p className="kicker">Settings</p>
-      <h1 className="display-lg mt-2">Workspace preferences.</h1>
-      <p className="body-copy mt-2 max-w-[48ch]">
-        Saved to this browser only. The document version of the site does not
-        use these settings.
-      </p>
-
-      <section className="mt-6">
-        <h2 className="kicker border-b border-[var(--os-border)] pb-1.5">
-          Theme
-        </h2>
-        <div className="mt-2">
-          {THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              onClick={() => updateSettings({ theme: theme.id })}
-              className={`flex w-full items-baseline justify-between gap-4 border-b border-[var(--os-border)] py-2.5 text-left transition-colors hover:bg-[var(--os-surface-2)] ${
-                settings.theme === theme.id
-                  ? "text-[var(--os-text)]"
-                  : "text-[var(--os-body)]"
-              }`}
-            >
-              <span>
-                <span className="block text-[13px]">{theme.label}</span>
-                <span className="meta block text-[10.5px]">{theme.note}</span>
-              </span>
-              {settings.theme === theme.id ? (
-                <span className="meta shrink-0 text-[var(--os-accent)]">
-                  current
-                </span>
-              ) : null}
-            </button>
+      <h1 className="text-3xl tracking-tight font-semibold">Settings.</h1>
+      <fieldset className="mt-5">
+        <legend className="mb-2 text-sm">Appearance</legend>
+        <div className="appearance-options">
+          {THEMES.map(({ id, label, Icon }) => (
+            <label key={id}>
+              <input type="radio" name="appearance" className="sr-only" checked={settings.theme === id}
+                onChange={() => updateSettings({ theme: id })} />
+              <Icon />{label}
+            </label>
           ))}
         </div>
-      </section>
+        <p className="meta mt-2">System follows your device across all pages.</p>
+      </fieldset>
 
       <section className="mt-6">
         <h2 className="kicker border-b border-[var(--os-border)] pb-1.5">
@@ -81,7 +58,7 @@ export default function SettingsApp() {
         <div className="mt-1">
           <Toggle
             label="Desktop artwork"
-            note="Show contour lines on the wallpaper"
+            note="Animate the wallpaper contours"
             checked={settings.showWidgets}
             onChange={(value) => updateSettings({ showWidgets: value })}
           />
@@ -93,7 +70,7 @@ export default function SettingsApp() {
           />
           <Toggle
             label="Reduced motion"
-            note="Removes window and palette animation"
+            note="Pause artwork and skip startup and window animations"
             checked={settings.reducedMotion}
             onChange={(value) => updateSettings({ reducedMotion: value })}
           />
@@ -121,10 +98,7 @@ export default function SettingsApp() {
       </section>
 
       <button
-        onClick={() => {
-          localStorage.removeItem("centrinos-os-settings");
-          soundFX.playClick();
-        }}
+        onClick={() => updateSettings(DEFAULT_SETTINGS)}
         className="btn-quiet mt-7 hover:text-[var(--os-text)]"
       >
         Reset stored settings

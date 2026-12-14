@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail, Notebook } from "lucide-react";
+import { Github, Linkedin, Mail, Notebook } from "@/components/DotIcons";
 import { profile } from "@/lib/data";
 
 const contacts = [
@@ -15,7 +15,7 @@ export default function ContactApp() {
       <p>I’m open to internships and freelance video projects.</p>
       <ul>{contacts.map(({ label, href, Icon }) => (
         <li key={href}><a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-          <Icon size={17} strokeWidth={1.6} /><span>{label}</span>
+          <Icon size={18} /><span>{label}</span>
         </a></li>
       ))}</ul>
     </div>

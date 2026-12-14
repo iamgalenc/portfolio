@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { FileText, Folder, SquareTerminal, NotebookPen, FileUser } from "lucide-react";
+import { FileText, Folder, Video, WorkFolder, SquareTerminal, NotebookPen, FileUser } from "@/components/DotIcons";
 import { useOS } from "@/lib/os-context";
 import { profile } from "@/lib/data";
 import Wallpaper from "./Wallpaper";
@@ -51,19 +51,23 @@ export default function Desktop() {
           <h1 className="sr-only">Galen Centrino’s centrinOS desktop</h1>
           {settings.showWidgets && settings.wallpaper !== "solid" && <Wallpaper />}
           <nav className="desk-files" aria-label="Desktop shortcuts">
-            <button onClick={() => openApp("projects")}><Folder />work/</button>
+            <button onClick={() => openApp("projects")}><WorkFolder />work/</button>
             <button onClick={() => openApp("files")}><Folder />files/</button>
+            <button onClick={() => openApp("videos")}><Video />video/</button>
             <Link href="/portfolio"><FileText />readme.txt</Link>
             <button onClick={() => openApp("terminal")}><SquareTerminal />terminal</button>
             <button onClick={() => openApp("notes")}><NotebookPen />notes.txt</button>
             <Link href="/resume"><FileUser />résumé</Link>
           </nav>
           {windows.every(win => win.minimized) && <button className="desk-return" onClick={arrangeDesktop}>Restore desktop layout</button>}
-          <div className="window-layer">{windows.map(win => <Window key={win.id} win={win}/>)}</div>
+          <div className="window-layer">
+            <AnimatePresence>
+              {(!booting || arriving) && windows.map(win => <Window key={win.id} win={win} />)}
+            </AnimatePresence>
+          </div>
           <AnimatePresence>{menu && <ContextMenu {...menu} onClose={() => setMenu(null)}/>}</AnimatePresence>
         </main>
         <footer className="desk-footer">
-          <span>centrinOS / {profile.shortName}</span>
           <Dock />
           <span>{profile.year} / Portfolio</span>
         </footer>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/DotIcons";
 
 const storageKey = "centrinos-scratchpad";
 
@@ -42,7 +42,7 @@ export default function NotesApp() {
 
   return (
     <div className="scratchpad">
-      <div className="scratch-bar"><span><FileText size={15} /> scratchpad.txt</span><button onClick={download}>Download .txt</button></div>
+      <div className="scratch-bar"><span><FileText size={22} /> scratchpad.txt</span><button onClick={download}>Download .txt</button></div>
       <textarea aria-label="Scratchpad text" placeholder="Write a note here…" value={text} disabled={!loaded} onChange={event => edit(event.target.value)} />
       <div className="scratch-status" role="status">{saved ? "Saved in this browser" : "Browser storage unavailable. Download a copy to keep your note."}</div>
     </div>

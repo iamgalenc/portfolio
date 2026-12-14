@@ -1,51 +1,108 @@
+"use client";
+
 import { useEffect, useRef } from "react";
+import { createLantern } from "./lantern";
+import { useOS } from "@/lib/os-context";
 
 export default function Wallpaper() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { settings: { reducedMotion, animationIntensity } } = useOS();
+
   useEffect(() => {
-    const element = canvas.current;
-    const context = element?.getContext("2d");
-    if (!element || !context) return;
-    const draw = () => {
-      const ratio = Math.min(devicePixelRatio, 2);
-      const width = element.clientWidth, height = element.clientHeight;
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const phase = Math.random() * Math.PI * 2;
+    const speed = { low: .12, medium: .24, high: .42 }[animationIntensity];
+    const lantern = createLantern();
+    const frequency = 5 + Math.random() * 4;
+    let width = 0, height = 0, last = 0, frame = 0;
+    let ink = getComputedStyle(el).color;
+    const draw = (now: number) => {
       if (!width || !height) return;
-      element.width = width * ratio;
-      element.height = height * ratio;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.lineWidth = .7;
-      context.strokeStyle = "#605f5c52";
-      for (const offset of [0, 19]) {
-        context.beginPath();
-        context.moveTo(-20, height * .7 + offset);
-        context.bezierCurveTo(width * .13, height * .48, width * .32, height * .51 + offset, width * .43, height * .22 + offset);
-        context.bezierCurveTo(width * .52, -10 + offset, width * .64, 30 + offset, width * .68, -40);
-        context.stroke();
+      const t = reducedMotion ? phase : phase + now * .001 * speed;
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = .8;
+      const cross = (x: number, y: number) => {
+        ctx.beginPath();
+        ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
+        ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4);
+        ctx.stroke();
+      };
+      // Adjacent contours share a wave field but drift at different depths.
+      for (let family = 0; family < 2; family++) {
+        const yAt = (u: number, n: number) => height * (
+          .71 + family * .86 - u * 1.14 +
+          .11 * Math.sin(frequency * u + t + family) +
+          .04 * Math.cos(u * 14 - t * 1.4 + n * .3) +
+          n * (.043 + .013 * Math.cos(t + u * 7))
+        );
+        for (let n = -3; n <= 3; n++) {
+          ctx.globalAlpha = n === 0 ? .34 : .19 - Math.abs(n) * .035;
+          ctx.beginPath();
+          for (let x = 0; x < width + 6; x += 6) ctx.lineTo(x, yAt(x / width, n));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = .7;
+        for (let i = 0; i < 5; i++) {
+          const u = ((t * .085 + i / 5) % 1);
+          cross(width * u, yAt(u, 0));
+        }
       }
-      context.strokeStyle = "#454744aa";
-      for (const [x, y] of [[.035,.63],[.047,.82],[.529,.07],[.976,.05],[.5,.17],[.625,.17]]) {
-        context.beginPath();
-        context.moveTo(x * width - 4, y * height);
-        context.lineTo(x * width + 4, y * height);
-        context.moveTo(x * width, y * height - 4);
-        context.lineTo(x * width, y * height + 4);
-        context.stroke();
-      }
-      context.setLineDash([2,3]);
-      context.beginPath();
-      context.moveTo(.5 * width, .17 * height);
-      context.lineTo(.625 * width, .17 * height);
-      context.stroke();
-      context.setLineDash([]);
-      context.translate(.915 * width, .6 * height);
-      context.scale(width / 1672, height / 830);
-      context.lineWidth = 1.1;
-      const outline = new Path2D("M23 22 C-7 10 -2 55 14 57 C42 60 15 81 23 105 C32 131 62 112 59 137 C54 182 117 195 90 148 C76 127 120 141 91 106 C70 85 105 68 77 44 C54 25 38 58 35 36 Q34 21 23 22 Z M38 154 A16 16 0 1 0 6 154 A16 16 0 1 0 38 154");
-      context.stroke(outline);
+      const a = width * (.5 + .04 * Math.cos(t)), b = width * .626;
+      const y = height * (.145 + .04 * Math.sin(t));
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(a,y); ctx.lineTo(b,y); ctx.stroke();
+      ctx.setLineDash([]);
+      cross(a,y); cross(b,y);
+      cross(width * .973, height * .05);
+      // A second mesh fits in the desktop margin to the right of Contact.
+      if (width < 1000 || height < 470) return;
+      const compact = window.innerHeight <= 690;
+      const centerX = width * (compact ? .959 : .952);
+      const scale = Math.min(width * (compact ? .0175 : .0215), height * .068);
+      const sin = Math.sin(t), cos = Math.cos(t);
+      const line = (around: boolean, fixed: number, steps: number) => {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const a = i * Math.PI * 2 / steps;
+          const [x, y, z] = around ? lantern(a, fixed, t) : lantern(fixed, a, t);
+          const depth = x * sin + z * cos;
+          ctx.lineTo(centerX + (x * cos - z * sin) * scale,
+            height * .73 - (y * 1.24 + depth * .27) * scale);
+        }
+        ctx.stroke();
+      };
+      ctx.lineWidth = .72;
+      ctx.globalAlpha = .45;
+      for (let i = 0; i < 16; i++) line(false, i * Math.PI / 8, 48);
+      ctx.globalAlpha = .65;
+      for (let i = -6; i <= 6; i++) line(true, i * Math.PI / 12, 72);
     };
-    const observer = new ResizeObserver(draw);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+    const resize = () => {
+      width = el.clientWidth;
+      height = el.clientHeight;
+      const ratio = Math.min(devicePixelRatio, 1.5);
+      el.width = Math.round(width * ratio);
+      el.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw(performance.now());
+    };
+    const tick = (now: number) => {
+      if (now - last >= 40) { draw(now); last = now; }
+      frame = requestAnimationFrame(tick);
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+    const theme = new MutationObserver(() => {
+      ink = getComputedStyle(el).color;
+      draw(performance.now());
+    });
+    theme.observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
+    if (!reducedMotion) frame = requestAnimationFrame(tick);
+    return () => { observer.disconnect(); theme.disconnect(); cancelAnimationFrame(frame); };
+  }, [animationIntensity, reducedMotion]);
+
   return <canvas ref={canvas} className="paper-lines" aria-hidden="true" />;
 }

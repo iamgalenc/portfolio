@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/site/SiteShell";
-import PrintButton from "@/components/site/PrintButton";
 import { awards, certifications, experience, profile, selectedWork, skills } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -10,7 +9,9 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <SiteShell page="Résumé" tools={<PrintButton />}>
+    <SiteShell page="Résumé" tools={
+      <a className="document-print" href="/Galen-Centrino-Resume.pdf" download>Download PDF</a>
+    }>
       <article className="cv-sheet">
         <header className="cv-header">
           <h1>{profile.name}</h1>
@@ -36,7 +37,7 @@ export default function ResumePage() {
                 </div>
               ))}
             </section>
-            <section>
+            <section className="cv-projects">
               <h2>Selected projects</h2>
               {selectedWork.map(project => (
                 <div className="cv-entry" key={project.id}>
@@ -51,13 +52,13 @@ export default function ResumePage() {
           <div>
             <section><h2>Education</h2><h3>{profile.university}</h3><p>{profile.degree}</p>
               <p>Coursework in statistics, machine learning, data warehousing and computer systems.</p></section>
-            <section><h2>Skills</h2>
+            <section className="cv-skills"><h2>Skills</h2>
               {Object.entries(skills).map(([group, items]) => <div className="cv-item" key={group}><h3>{group}</h3><p>{items.join(", ")}</p></div>)}
             </section>
-            <section><h2>Certifications</h2>
+            <section className="cv-certs"><h2>Certifications</h2>
               {certifications.map(cert => <div className="cv-item" key={cert.name}><h3>{cert.name}</h3><small>{[cert.issuer, cert.year].filter(Boolean).join(", ")}</small></div>)}
             </section>
-            <section><h2>Awards</h2>
+            <section className="cv-awards"><h2>Awards</h2>
               {awards.map(award => <div className="cv-item" key={award.title}><h3>{award.title}</h3><small>{award.event}</small></div>)}
             </section>
             <section><h2>Languages</h2>

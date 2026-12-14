@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type Phase = "bios" | "loading" | "welcome" | "handoff";
 
-export const bootSessionKey = "centrinos-startup-v3";
+export const bootSessionKey = "centrinos-startup-v4";
 
 interface BootProps {
   reduced: boolean;
