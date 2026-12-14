@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import TerminalBanner from "./TerminalBanner";
 import { useRouter } from "next/navigation";
 import {
   archive,
@@ -20,12 +21,9 @@ interface Line {
   text: string;
 }
 
-const BANNER: Line[] = [
-  { kind: "muted", text: "centrinOS shell — type `help` for commands." },
-];
-
 const COMMANDS = [
   "help",
+  "about",
   "ls",
   "cat <project>",
   "open <app>",
@@ -51,6 +49,7 @@ const APP_IDS = [
   "skills",
   "contact",
   "files",
+  "viewer",
   "notes",
   "monitor",
   "settings",
@@ -59,7 +58,8 @@ const APP_IDS = [
 export default function TerminalApp() {
   const { openApp, updateSettings, settings } = useOS();
   const router = useRouter();
-  const [lines, setLines] = useState<Line[]>(BANNER);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [showBanner, setShowBanner] = useState(true);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -266,10 +266,15 @@ export default function TerminalApp() {
 
       case "site":
         print([{ kind: "muted", text: "Opening the document version…" }]);
-        router.push("/");
+        router.push("/portfolio");
+        break;
+
+      case "about":
+        openApp("about");
         break;
 
       case "clear":
+        setShowBanner(false);
         setLines([]);
         break;
 
@@ -309,10 +314,11 @@ export default function TerminalApp() {
 
   return (
     <div
-      className="flex h-full flex-col font-mono text-[12.5px] leading-relaxed"
+      className="shell-console"
       onClick={() => inputRef.current?.focus()}
     >
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} className="shell-history no-scrollbar">
+        {showBanner && <TerminalBanner />}
         {lines.map((line, index) => (
           <div
             key={`${index}-${line.text}`}
@@ -339,21 +345,19 @@ export default function TerminalApp() {
         ))}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-[var(--os-border)] bg-[var(--os-surface-2)] px-4 py-2">
-        <span className="shrink-0 text-[var(--os-accent)]">galen@centrin</span>
-        <span className="shrink-0 text-[var(--os-faint)]">~ %</span>
+      <div className="shell-input">
+        <span>galen@centrinOS:~$</span>
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
           className="flex-1 bg-transparent text-[12.5px] text-[var(--os-text)] outline-none placeholder:text-[var(--os-faint)]"
-          placeholder="help"
+          placeholder="_"
           aria-label="Terminal input"
           autoComplete="off"
           spellCheck={false}
         />
-        <span className="terminal-cursor h-3.5 w-1.5 shrink-0 bg-[var(--os-accent)]" />
       </div>
     </div>
   );

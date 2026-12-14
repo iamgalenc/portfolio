@@ -1,22 +1,36 @@
 "use client";
 
-import { AppWindow, Grid2X2, Terminal, SlidersHorizontal, PanelsTopLeft } from "lucide-react";
+import { AppWindow, Box, ChartNoAxesColumn, Files, House, Images, LayoutGrid, PanelsTopLeft, Settings, Terminal } from "lucide-react";
 import { useOS } from "@/lib/os-context";
 
+const pinned = [
+  ["terminal", "Terminal", Terminal],
+  ["files", "Files", Files],
+  ["viewer", "3D viewer", Box],
+  ["videos", "Moving image", Images],
+  ["monitor", "Monitor", ChartNoAxesColumn],
+  ["settings", "Settings", Settings],
+] as const;
+
 export default function Dock() {
-  const { openApp, windows, activeWindowId, focusWindow, minimizeWindow, restoreWindow, tileWindows, setCommandPaletteOpen, isMobile } = useOS();
+  const { windows, activeWindowId, openApp, minimizeWindow, restoreWindow, minimizeAllWindows,
+    restoreAllWindows, tileWindows, setCommandPaletteOpen, isMobile } = useOS();
+  const visible = windows.filter(win => !win.minimized);
+  const minimized = windows.filter(win => win.minimized && !pinned.some(([app]) => app === win.app));
   return (
-    <footer className="work-dock" aria-label="Taskbar">
-      <button className="launcher-key" onClick={() => setCommandPaletteOpen(true)}><Grid2X2 size={17}/> Launcher <kbd>Ctrl K</kbd></button>
-      <button className="tool-key" onClick={() => openApp("terminal")} aria-label="Open terminal"><Terminal size={17}/><span>Terminal</span></button>
-      <div className="task-list">
-        {windows.map(win => {
-          const active = !win.minimized && win.id === activeWindowId;
-          return <button key={win.id} aria-pressed={active} onClick={() => win.minimized ? restoreWindow(win.id) : active ? minimizeWindow(win.id) : focusWindow(win.id)}><AppWindow size={14}/>{win.title}</button>;
-        })}
-      </div>
-      {!isMobile && windows.filter(win => !win.minimized).length > 1 && <button className="tool-key" onClick={tileWindows} aria-label="Tile windows"><PanelsTopLeft size={16}/></button>}
-      <button className="tool-key" onClick={() => openApp("settings")} aria-label="Open settings"><SlidersHorizontal size={16}/><span>Settings</span></button>
-    </footer>
+    <nav className="work-dock no-scrollbar" aria-label="Taskbar">
+      <button title={visible.length ? "Show desktop" : "Restore windows"} aria-label={visible.length ? "Show desktop" : "Restore windows"}
+        onClick={visible.length ? minimizeAllWindows : restoreAllWindows}><House /></button>
+      {pinned.map(([app, label, Icon]) => {
+        const win = windows.find(item => item.app === app);
+        const active = win?.id === activeWindowId && !isMobile;
+        return <button key={app} aria-label={label} title={label} aria-pressed={active}
+          onClick={() => active && win ? minimizeWindow(win.id) : openApp(app)}><Icon /></button>;
+      })}
+      {minimized.map(win => <button key={win.id} aria-label={`Restore ${win.title}`} title={`Restore ${win.title}`}
+        onClick={() => restoreWindow(win.id)}><AppWindow /><small>{win.title}</small></button>)}
+      {!isMobile && visible.length > 1 && <button title="Tile windows" aria-label="Tile windows" onClick={tileWindows}><PanelsTopLeft /></button>}
+      <button title="Launcher (Ctrl K)" aria-label="Launcher" onClick={() => setCommandPaletteOpen(true)}><LayoutGrid /></button>
+    </nav>
   );
 }

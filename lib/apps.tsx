@@ -6,6 +6,7 @@ import SkillsApp from "@/components/apps/SkillsApp";
 import ContactApp from "@/components/apps/ContactApp";
 import TerminalApp from "@/components/apps/TerminalApp";
 import FilesApp from "@/components/apps/FilesApp";
+import ViewerApp from "@/components/apps/ViewerApp";
 import NotesApp from "@/components/apps/NotesApp";
 import SystemMonitorApp from "@/components/apps/SystemMonitorApp";
 import SettingsApp from "@/components/apps/SettingsApp";
@@ -23,6 +24,7 @@ export const appComponents: Record<AppId, React.ComponentType> = {
   terminal: TerminalApp,
   files: FilesApp,
   notes: NotesApp,
+  viewer: ViewerApp,
   monitor: SystemMonitorApp,
   settings: SettingsApp,
 };

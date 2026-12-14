@@ -19,6 +19,7 @@ export type AppId =
   | "terminal"
   | "files"
   | "notes"
+  | "viewer"
   | "monitor"
   | "settings";
 

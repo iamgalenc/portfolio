@@ -1,30 +1,23 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
+import MeshViewport from "@/components/desktop/MeshViewport";
 import { profile } from "@/lib/data";
 
 export default function AboutApp() {
   return (
-    <div className="p-5 sm:p-7">
-      <p className="kicker">About</p>
-
-      <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:gap-6">
-        <div className="relative h-28 w-24 shrink-0 overflow-hidden border border-[var(--os-border)] sm:h-36 sm:w-28">
-          <Image
-            src={profile.avatar}
-            alt={profile.shortName}
-            fill
-            sizes="112px"
-            className="object-cover"
-          />
-        </div>
-
-        <div>
-          <h1 className="display-lg">{profile.shortName}</h1>
-          <p className="body-copy mt-2 max-w-[52ch]">{profile.intro}</p>
-        </div>
+    <div className="desk-about pane">
+      <h2>About.</h2>
+      <div className="bio-layout">
+        <MeshViewport />
+        <p>I’m Galen Centrino. I study data science at Universitas Brawijaya, build computer vision tools and edit video in Malang.</p>
       </div>
-
+      <div className="bio-tags">
+        {["Data Science", "Computer Vision", "Visualization", "Motion Design", "Video Editing", "Running"].map(skill => <span key={skill}>{skill}</span>)}
+      </div>
+      <details className="bio-more">
+        <summary>More about me</summary>
+        <Link href="/resume">Read my CV</Link>
       <h2 className="kicker mt-7 border-b border-[var(--os-border)] pb-2">
         How I work
       </h2>
@@ -68,6 +61,7 @@ export default function AboutApp() {
           </div>
         ))}
       </dl>
+      </details>
     </div>
   );
 }

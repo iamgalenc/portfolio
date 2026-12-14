@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box, RotateCcw, Move, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useOS } from "@/lib/os-context";
 
 type Point = [number, number, number];
@@ -50,28 +50,20 @@ const faces = Array.from({ length: rings * sides }, (_, k) => {
   return [k, row*sides + (col+1)%sides, next*sides + (col+1)%sides, next*sides+col];
 });
 
-export default function MeshViewport({ visible }: { visible: boolean }) {
+export default function MeshViewport() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const angles = useRef({ ...startView });
   const repaint = useRef<() => void>(() => {});
-  const [wire, setWire] = useState(false);
-  const { settings } = useOS();
+  const [wire, setWire] = useState(true);
+  const { settings, windows } = useOS();
+  const visible = windows.some(win => win.app === "about" && !win.minimized);
   const [playOverride, setPlayOverride] = useState<boolean | null>(null);
-  const [systemReduced, setSystemReduced] = useState(false);
-  const reduced = systemReduced || settings.reducedMotion;
+  const reduced = settings.reducedMotion;
   const playing = playOverride ?? !reduced;
   const model = useRef<{ from: Point[]; to: Point[]; elapsed: number } | null>(null);
 
   useEffect(() => { setPlayOverride(null); }, [reduced]);
-
-  useEffect(() => {
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setSystemReduced(preference.matches);
-    update();
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     const el = canvas.current;
@@ -90,7 +82,7 @@ export default function MeshViewport({ visible }: { visible: boolean }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const { x, y } = angles.current;
-      const scale = Math.min(w, h) / 5.9;
+      const scale = Math.min(w, h) / 5.5;
       const t = shape.elapsed / 8;
       const blend = t * t * (3 - 2 * t);
       const projected = shape.from.map(([ax, ay, az], index): Point => {
@@ -107,10 +99,10 @@ export default function MeshViewport({ visible }: { visible: boolean }) {
       const sorted = faces.map(f => ({ f, depth: f.reduce((n, k) => n + projected[k][2], 0) / 4 }))
         .sort((a,b) => a.depth-b.depth);
       ctx.lineJoin = "round";
-      ctx.lineWidth = wire ? 0.85 : 0.8;
+      ctx.lineWidth = wire ? 0.56 : 0.7;
       for (const { f, depth } of sorted) {
         const light = Math.max(0, Math.min(1, (depth + 1.8)/3.6));
-        ctx.fillStyle = wire ? "#dedfdc" : `rgb(${Math.round(191+63*light)},${Math.round(57+47*light)},${Math.round(25+32*light)})`;
+        ctx.fillStyle = wire ? "#eeede9" : `rgb(${Math.round(191+63*light)},${Math.round(57+47*light)},${Math.round(25+32*light)})`;
         ctx.strokeStyle = wire ? "#2c302e" : "#53291f";
         ctx.beginPath();
         f.forEach((k,i) => {
@@ -132,7 +124,7 @@ export default function MeshViewport({ visible }: { visible: boolean }) {
       if (!last || now - last >= 1000 / 30 || !running) {
         const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
         if (running && !drag.current) {
-          angles.current.y += dt * 0.24;
+          angles.current.y += dt * 0.31;
           shape.elapsed += dt;
           if (shape.elapsed >= 8) {
             shape.elapsed -= 8;
@@ -162,8 +154,7 @@ export default function MeshViewport({ visible }: { visible: boolean }) {
   }, [wire, playing, visible]);
 
   return (
-    <section className="plot" aria-label="Interactive trefoil model">
-      <div className="plot-meta"><span><Box size={15} /> trefoil.mesh</span><span>Orthographic</span></div>
+    <section className="trefoil" aria-label="Interactive trefoil model">
       <canvas ref={canvas} tabIndex={0} aria-label="Rotate trefoil with the arrow keys or by dragging"
         onKeyDown={e => {
           const delta: Record<string, [number,number]> = { ArrowLeft: [0,-0.12], ArrowRight: [0,0.12], ArrowUp: [-0.12,0], ArrowDown: [0.12,0] };
@@ -180,13 +171,13 @@ export default function MeshViewport({ visible }: { visible: boolean }) {
         }}
         onLostPointerCapture={() => { drag.current = null; }}
       />
-      <div className="plot-tools"><span><Move size={14} /> Drag to rotate</span><div>
+      <div className="trefoil-controls">
         <button aria-label={playing ? "Pause animation" : "Play animation"} title={playing ? "Pause animation" : "Play animation"} onClick={() => setPlayOverride(!playing)}>
           {playing ? <Pause size={15} /> : <Play size={15} />}
         </button>
-        <button aria-pressed={wire} onClick={() => setWire(!wire)}>Wireframe</button>
-        <button aria-label="Reset model angle" title="Reset model angle" onClick={() => { angles.current = { ...startView }; repaint.current(); }}><RotateCcw size={15} /></button>
-      </div></div>
+        <button aria-pressed={wire} onClick={() => setWire(!wire)}>{wire ? "Solid" : "Wire"}</button>
+        <button onClick={() => { angles.current = { ...startView }; repaint.current(); }}>Reset</button>
+      </div>
     </section>
   );
 }

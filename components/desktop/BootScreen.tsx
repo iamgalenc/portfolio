@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type Phase = "bios" | "loading" | "welcome" | "handoff";
 
-export const bootSessionKey = "centrinos-startup-v2";
+export const bootSessionKey = "centrinos-startup-v3";
 
 interface BootProps {
   reduced: boolean;
@@ -18,8 +18,7 @@ export default function BootScreen({ reduced, onReveal, onReady }: BootProps) {
   useEffect(() => {
     let visited = false;
     try { visited = sessionStorage.getItem(bootSessionKey) === "1"; } catch {}
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (visited || reduced || preference.matches) {
+    if (visited || reduced) {
       onReady();
       return;
     }
@@ -36,15 +35,10 @@ export default function BootScreen({ reduced, onReveal, onReady }: BootProps) {
     const skip = (event: KeyboardEvent) => {
       if (event.key === "Escape") onReady();
     };
-    const motionChanged = () => {
-      if (preference.matches) onReady();
-    };
     window.addEventListener("keydown", skip);
-    preference.addEventListener("change", motionChanged);
     return () => {
       timers.forEach(clearTimeout);
       window.removeEventListener("keydown", skip);
-      preference.removeEventListener("change", motionChanged);
     };
   }, [onReady, onReveal, reduced]);
 

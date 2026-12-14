@@ -18,6 +18,7 @@ import {
   Mail,
   BriefcaseBusiness,
   NotebookPen,
+  Box,
   Files,
   Settings,
 } from "lucide-react";
@@ -102,6 +103,7 @@ export default function CommandPalette() {
       ["experience", "Experience", BriefcaseBusiness],
       ["contact", "Contact", Mail],
       ["files", "Files", Files],
+      ["viewer", "3D viewer", Box],
       ["notes", "Scratchpad", NotebookPen],
       ["settings", "Settings", Settings],
     ] as const).map(([app, title, icon]) => ({

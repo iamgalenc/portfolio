@@ -26,6 +26,7 @@ export interface WindowState {
   maximized: boolean;
   z: number;
   pid: number;
+  arranged?: boolean;
 }
 
 export interface Settings {
@@ -49,6 +50,7 @@ interface OSContextValue {
   resizeWindow: (id: string, width: number, height: number) => void;
   restoreWindow: (id: string) => void;
   tileWindows: () => void;
+  arrangeDesktop: () => void;
   minimizeAllWindows: () => void;
   restoreAllWindows: () => void;
   closeAllWindows: () => void;
@@ -73,6 +75,7 @@ const APP_TITLES: Record<AppId, string> = {
   terminal: "Terminal",
   files: "Files",
   notes: "Scratchpad",
+  viewer: "Viewer",
   monitor: "Monitor",
   settings: "Settings",
 };
@@ -119,10 +122,24 @@ function defaultWindow(app: AppId, index: number): WindowState {
   return { ...base, x, y, width: w, height: h };
 }
 
+const startupApps: AppId[] = ["terminal", "viewer", "about", "contact", "projects"];
+
+function arrange(windows: WindowState[]): WindowState[] {
+  const others = windows.filter(win => !startupApps.includes(win.app))
+    .map(win => ({ ...win, minimized: true }));
+  const arranged = startupApps.map((app, index) => {
+    const win = windows.find(item => item.app === app) ?? defaultWindow(app, index);
+    return { ...win, z: ++zCounter, arranged: true, minimized: false, maximized: false };
+  });
+  return [...others, ...arranged];
+}
+
 export function OSProvider({ children }: { children: ReactNode }) {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const activeWindowId = windows.reduce<WindowState | null>((top, win) =>
     !win.minimized && (!top || win.z > top.z) ? win : top, null)?.id ?? null;
+  const arrangeDesktop = useCallback(() => setWindows(arrange), []);
+  useEffect(() => { setWindows(prev => prev.length ? prev : arrange(prev)); }, []);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -160,7 +177,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
   // Viewport resize tracking
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const check = () => setIsMobile(window.innerWidth < 768);
+      const check = () => setIsMobile(window.innerWidth < 1000 || window.innerHeight < 580);
       check();
       window.addEventListener("resize", check);
       return () => window.removeEventListener("resize", check);
@@ -185,26 +202,19 @@ export function OSProvider({ children }: { children: ReactNode }) {
     (app: AppId, opts?: { title?: string }) => {
       soundFX.playWindowOpen();
       setWindows((prev) => {
-        const existing = prev.find((w) => w.app === app && !w.minimized);
+        const existing = prev.find(w => w.app === app);
         if (existing) {
           return prev.map((w) =>
-            w.id === existing.id ? { ...w, z: ++zCounter } : w
-          );
-        }
-        const minimized = prev.find((w) => w.app === app && w.minimized);
-        if (minimized) {
-          return prev.map((w) =>
-            w.id === minimized.id
-              ? { ...w, minimized: false, z: ++zCounter }
-              : w
+            w.id === existing.id ? { ...w, minimized: false, maximized: isMobile || w.maximized, z: ++zCounter } : w
           );
         }
         const win = defaultWindow(app, prev.length);
+        if (isMobile) win.maximized = true;
         if (opts?.title) win.title = opts.title;
         return [...prev, win];
       });
     },
-    []
+    [isMobile]
   );
 
   const closeWindow = useCallback((id: string) => {
@@ -236,7 +246,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
 
   const moveWindow = useCallback((id: string, x: number, y: number) => {
     setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, x, y } : w))
+      prev.map((w) => (w.id === id ? { ...w, arranged: false, x, y } : w))
     );
   }, []);
 
@@ -250,7 +260,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resizeWindow = useCallback((id: string, width: number, height: number) => {
-    setWindows(prev => prev.map(win => win.id === id ? { ...win, width, height } : win));
+    setWindows(prev => prev.map(win => win.id === id ? { ...win, arranged: false, width, height } : win));
   }, []);
 
   // Tiling Window Manager helper
@@ -270,7 +280,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       return prev.map(win => {
         if (win.minimized) return win;
         const index = visible.findIndex(item => item.id === win.id);
-        return { ...win, maximized: false, width: cellWidth, height: cellHeight,
+        return { ...win, arranged: false, maximized: false, width: cellWidth, height: cellHeight,
           x: gap + (index % cols) * (cellWidth + gap),
           y: gap + Math.floor(index / cols) * (cellHeight + gap) };
       });
@@ -318,6 +328,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       resizeWindow,
       restoreWindow,
       tileWindows,
+      arrangeDesktop,
       minimizeAllWindows,
       restoreAllWindows,
       closeAllWindows,
@@ -340,6 +351,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       resizeWindow,
       restoreWindow,
       tileWindows,
+      arrangeDesktop,
       minimizeAllWindows,
       restoreAllWindows,
       closeAllWindows,
